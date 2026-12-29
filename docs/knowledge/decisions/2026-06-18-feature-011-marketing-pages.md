@@ -1,0 +1,6 @@
+tags: [process, web]
+DEC-007: Added feature 011 for the core marketing pages (2026-06-18)
+- Context: The playbook port (DEC-001 through DEC-006) carried over the six original PRD features plus four new ideas, but the foundational content pages from the live site (Home, About, Services/Specializations, Contact) never got their own feature spec. They were implied as "the site everything else sits inside" but absent from specs/, which means an agent building strictly from specs/ would have skipped rebuilding them.
+- Decision: Added specs/011-core-marketing-pages, bundling all four pages as one feature rather than splitting per page, since they are low-risk content migration and layout, not independent capabilities with separable risk profiles (unlike 007-010).
+- Why: Closing a real spec gap before build starts is cheap; finding it mid-build is not. Bundling matches the actual risk and coupling (shared nav/header/footer, one content-migration pass) while still giving the work its own id space and acceptance criteria.
+- Consequences: Build order updated, 011 now sits early (after 003/005, since Home pulls their data, before 001) because Home needs the concierge entry point and the other dynamic features need a page to live on.
