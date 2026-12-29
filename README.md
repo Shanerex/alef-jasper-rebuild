@@ -2,7 +2,7 @@
 
 Spec-driven rebuild of the **ALEF Architectural & Cadding Services** site — a GCC rebar detailing and structural drafting consultancy. Modern lead-generating site with an AI RFQ concierge. Runs entirely locally at zero cost via Docker Compose.
 
-Built through the **Agentic Engineering Playbook v2**: role-based subagents, skills, commands, and enforced hooks in Claude Code.
+Built with the **rx** spec-driven workflow for Claude Code: human gates on requirements, plan and result; agents draft, build and review in between.
 
 ---
 
@@ -29,19 +29,18 @@ Built through the **Agentic Engineering Playbook v2**: role-based subagents, ski
 ├─ Makefile                           infra-up / up / down / logs / pull-models
 ├─ .env.example                       deploy-only secrets (no secrets needed for local demo)
 ├─ docs/
-│   ├─ AGENTIC_ENGINEERING_PLAYBOOK.md
+│   ├─ TODO.md                        known gaps (not bugs)
 │   └─ knowledge/
-│       ├─ ARCHITECTURE.md            system constraints, hook-protected
-│       ├─ DECISIONS.md               append-only decision log
-│       └─ LEARNINGS.md               append-only pitfalls log
-├─ .claude/
-│   ├─ agents/                        business · pm · architect · dev · qa · reviewer
-│   ├─ skills/                        engineering-standards · spec-authoring · handoff-protocol · definition-of-done · brownfield-archaeology
-│   ├─ commands/                      /orchestrate · /feature · /status · /setup-agentic
-│   ├─ hooks/                         guard-architecture · gate-tests
-│   └─ settings.json                  wires hooks to events
+│       ├─ architecture.md            system constraints + module map, human-only (rx guard)
+│       ├─ DESIGN_SYSTEM.md           visual direction (Dark Prestige)
+│       ├─ decisions/                 one file per decision, `tags:` first line
+│       └─ learnings/                 one file per pitfall/learning, `tags:` first line
+├─ .rx/
+│   ├─ config.yml                     rx config: test_cmd, source_globs, base_branch
+│   └─ scripts/                       rx gate scripts (copied by /rx:init)
 ├─ specs/
-│   └─ NNN-feature/                   per-feature: requirements · architecture · design · implementation · testing · handoffs
+│   ├─ ALEF-NNN/                      rx features: state · requirements · plan · tasks · review
+│   └─ NNN-feature/                   legacy (001–014, v2 playbook format, read-only)
 └─ web/   api/   infra/               scaffolded by the Dev role per feature
 ```
 
@@ -49,20 +48,7 @@ Built through the **Agentic Engineering Playbook v2**: role-based subagents, ski
 
 ## Features
 
-| ID | Name | Status |
-|----|------|--------|
-| 001 | AI RFQ Concierge | requirements approved |
-| 002 | Turnaround Estimator | requirements approved |
-| 003 | Portfolio with Filtering | requirements approved |
-| 004 | Sample Explorer | requirements approved |
-| 005 | Trust Layer | requirements approved |
-| 006 | Client Portal | requirements draft (stretch) |
-| 007 | Savings Calculator | requirements approved |
-| 008 | Bilingual EN/AR | requirements approved |
-| 009 | WhatsApp Handoff | requirements approved |
-| 010 | Drawing-Aware RFQ | requirements draft (blocked: needs paid/private model) |
-| 011 | Core Marketing Pages | requirements approved |
-| 012 | Admin Content Management | requirements approved |
+Run `/rx:status --all` for live feature status. Legacy feature specs 001–014 live under `specs/0NN-*`.
 
 ---
 
@@ -111,16 +97,15 @@ Copy `.env.example` and fill in only what you need.
 
 ---
 
-## Agentic pipeline
+## Workflow (rx)
 
-Start Claude Code in this directory and drive the pipeline:
+Start Claude Code in this directory:
 
 ```
-/status          # see where every feature stands
-/feature <name>  # stage a new feature (business → pm → architect → dev → qa)
-/orchestrate     # present the next gate; approve to spawn the next role
+/rx:feature ALEF-015   # new feature on branch feature/ALEF-015 (add --quick for a small change)
+/rx:next               # advance one phase; stops at each human gate (G1 requirements, G2 plan, G3 accept)
+/rx:status             # active feature phase, gates, task progress
 ```
 
-- Per-feature specs live in `specs/NNN-feature/`.
-- Cross-cutting system spec lives in `docs/knowledge/` (human-approval only to modify).
-- The specs are the source of truth — if code and a spec disagree, fix the spec first.
+- Each developer runs `/rx:init` once per clone to install the git pre-commit gate.
+- `CLAUDE.md`, `docs/knowledge/` (except new decision/learning files) and `.rx/` change only in their own human PR to `main`.

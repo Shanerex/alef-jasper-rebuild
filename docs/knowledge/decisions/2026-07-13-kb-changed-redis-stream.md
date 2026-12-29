@@ -1,0 +1,6 @@
+tags: [redis, admin, llm, data]
+DEC-024: `kb.changed` emitted on project writes via Redis Stream, AFTER_COMMIT, minimal payload; consumer is 001's (2026-07-13)
+- Context: F12-AC25 requires a `kb.changed` signal when a project is created/edited/deleted so the concierge's RAG index can refresh, but the side effect must not block the admin save (DEC-004, constraint 4). Feature 001 (the consumer) is unbuilt.
+- Decision: On project create/update/delete, emit `kb.changed` to a Redis Stream AFTER_COMMIT, fire-and-forget, with a minimal reference payload (`event, version, entityType, entityId, slug, changeType, occurredAt`). v1 emits for projects only; the consumer is 001's (emit-now / consume-later).
+- Why: AFTER_COMMIT + fire-and-forget keeps the save snappy and the DB the source of truth; a minimal payload lets the future worker re-read fresh data. Rejected: synchronous re-embed (blocks save, violates constraint 4), a fat event carrying the full project (staleness, duplicates the source of truth), emitting for all content types now (no v1 consumer; extends by `entityType` later).
+- Consequences: The stream accumulates entries until 001 creates a consumer group. Extends cleanly to other entity types when 001 needs them.

@@ -1,0 +1,6 @@
+tags: [upload, infra, admin]
+DEC-022: Uploaded files stored on a local filesystem Docker volume, served by `api` under `/uploads/**` (2026-07-13)
+- Context: F12-AC20/AC21 require image/file upload through the admin, stored locally (F12-AC26, constraint 1) with no external account.
+- Decision: Uploads go to a local filesystem directory (`ALEF_UPLOAD_DIR`, Docker named volume `alef-uploads`), served by `api` under `/uploads/**`; asset references are plain string columns on the existing records (`image`/`photo`/`preview`/`file`) — no asset table. UUID filenames + type/size/magic-byte validation (images ≤5 MB, PDF ≤25 MB). The same multipart endpoint serves the mobile file-picker / camera-roll path.
+- Why: `api` is the content service, so it owns storage and serving; local-first with zero external accounts. Rejected: bytes in Postgres (row bloat, backup cost), S3/object storage (external account, violates local-first), serving from `web/public` (splits content ownership, needs redeploy/shared mount), an upload/asset table (join + orphan-tracking burden, no v1 payoff).
+- Consequences: docker-compose gains the `alef-uploads` volume; orphaned uploads are accepted for v1 (a cleanup job is a future enhancement).

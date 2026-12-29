@@ -1,0 +1,13 @@
+# rx config for alef-rebuild (flat key: value only)
+test_cmd: (cd api && ./mvnw -q test) && (cd web && npx tsc --noEmit)
+test_timeout: 600
+source_globs: api/src/main/**,web/src/**,api/pom.xml,web/package.json
+test_globs: api/src/test/**
+lint_cmd:
+version_file:
+version_bump: release
+enforce_plan_first: true
+security_review: verify
+feature_id: date-slug
+branch_pattern: feature/{id}
+base_branch: main

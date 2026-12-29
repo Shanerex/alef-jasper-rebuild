@@ -1,0 +1,6 @@
+tags: [design, web, theme]
+DEC-033: Light theme approved as a design-system extension; dark remains the brand default (2026-07-19)
+- Context: Feature 014 (theme toggle) requests a dark/light toggle at the top-right with a polished transition. `DESIGN_SYSTEM.md` is explicitly dark-first ("Not a light/white theme") and defines no light palette, so the business handoff flagged the conflict as requiring human approval.
+- Decision: The owner reviewed the conflict and approved a light theme for the site (2026-07-19). A light palette must be defined as a human-reviewed extension of `DESIGN_SYSTEM.md` before 014's design/implementation phases; the "Dark Prestige" direction stays the canonical brand expression and the dark palette remains the reference for all new components.
+- Why: Readability preference and bright-daylight office viewing in the GCC justify a light option, but brand equity lives in the dark presentation — so light mode is an alternate rendering of the same system (navy/gold/serif language preserved), not a second brand.
+- Consequences: `DESIGN_SYSTEM.md` gains a light-palette section (token-for-token mapping of backgrounds, surfaces, text, gold treatment) subject to owner sign-off. 014 is unblocked for /orchestrate once that section lands. Gold-on-light contrast must meet accessibility budgets (treated as correctness per ARCHITECTURE.md).

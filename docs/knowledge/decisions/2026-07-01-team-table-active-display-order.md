@@ -1,0 +1,7 @@
+tags: [data, team]
+DEC-020: Team table designed for admin CRUD from day one; `active` soft-hide; 10 profiles; "Cadding" confirmed (2026-07-01)
+- Context: F011 requires the leadership team to be admin-manageable (012) and expanding — new profiles must be addable without a code change or migration. The prequalification doc lists 10 profiles (not 8). "Cadding" in the company name was flagged as a possible typo.
+- Decision: `team` table carries `display_order` (reorder without a migration), `active` (retire/stage a profile without a delete or migration), and audit timestamps from the start so 012 adds write endpoints with zero schema churn. 011 ships only `GET /api/team` (active rows, ordered). Adding a profile is a single `INSERT`. "Cadding" is the legal name on the Dubai DED trade license — it is NOT a typo and must never be auto-corrected.
+- Why: The "expanding team" requirement is literal — a consultancy leadership roster grows by ones. The `active` flag lets 012 hide a profile without a delete (preserves history, enables staging). The 10-profile correction comes from the prequalification document which supersedes earlier estimates. "Cadding" confirmed from the trade license; no code or copy should change it.
+- Consequences: 011 migrations (V6/V7) ship the full schema including `active`/`display_order`/audit columns; 012 adds write endpoints, no schema churn needed.
+- Options considered (dev log): hardcoded JSON/TS constant rejected (same reason as DEC-019); table without active/order rejected (architect's spec had both).
