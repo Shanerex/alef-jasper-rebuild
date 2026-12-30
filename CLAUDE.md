@@ -1,45 +1,44 @@
 # ALEF Rebuild
 
-Lead-generating rebuild of the ALEF Architectural & Cadding Services site, a GCC rebar detailing and structural
-drafting consultancy. Portfolio and capacity story to qualified RFQs; centerpiece is an AI RFQ concierge.
-Local demo via Docker Compose today; may become the primary production site.
+Marketing site for ALEF Architectural & Cadding Services (Dubai) and Jasper International Engineering Consultants
+(India), a rebar detailing and engineering drawings business serving Gulf contractors. Visitors see the work and request
+a quote; ALEF staff edit the content themselves. Free-tier demo today; may become the primary production site.
 
-Not: e-commerce, a public CAD viewer, or a quoting engine. Stores no payments. Never sends confidential uploads to a
-free model tier that trains on data.
+Not: e-commerce, a client portal, a CAD viewer or a quoting engine. No AI features. No file uploads from visitors.
 
 ## Stack
-- web: Next.js 15 + TypeScript + Tailwind + shadcn/ui (`web/`)
-- api + worker: Java 21 target, Spring Boot 3.4 + Spring AI, Maven wrapper (`api/`); worker = `worker` profile
-- Postgres (Flyway), Qdrant, Redis (streams, rate limits, admin sessions), Ollama (llama3.2, nomic-embed-text)
+- One app in `web/`: Next.js 16 + TypeScript + Payload CMS 3 (admin at `/admin`), Node 24
+- Postgres (Payload migrations). Media on Vercel Blob when deployed, local disk in development. Email through Resend.
+- Styling: `alef-jasper.css` plus CSS modules. No Tailwind.
+- Transition: `api/` (Spring Boot), Redis, Qdrant and Ollama are frozen and are deleted in ALEF-017. Do not extend them.
 
 ## Run and test
-- `make infra-up` (datastores + Ollama), `make pull-models`, `make up` (full stack: web :3000, api :8080)
-- Test: `(cd api && ./mvnw -q test) && (cd web && npx tsc --noEmit)`. No lint gate yet (see `docs/TODO.md`).
-- Prod build gate for web is `docker compose build web` (local Node 18.12 can't run `next build`).
-- Env vars: see `docker-compose.yml`. Admin login is seeded once from `ADMIN_USERNAME` / `ADMIN_PASSWORD_HASH` (BCrypt).
+- `docker compose up db`, then `cd web && npm run dev` (site and `/admin` on :3000). Until ALEF-015 lands: `make up`.
+- Test: `(cd web && npm test && npx tsc --noEmit)`. No lint gate yet (see `docs/TODO.md`).
+- Build gate: `(cd web && npm run build)` against a migrated, seeded database.
+- Env vars: see `.env.example`.
 
 ## Read before you work
 - Structural change: `docs/knowledge/architecture.md` (human-only; propose changes in `specs/<id>/plan.md`).
-- Any UI work: `docs/knowledge/DESIGN_SYSTEM.md` (Dark Prestige: navy, gold, Cormorant headings, sharp corners).
-  Admin console uses its own token theme (DEC-026), not the marketing system.
-- Past decisions and pitfalls: grep `docs/knowledge/decisions/` and `learnings/` by tag or legacy id (e.g. `DEC-028`).
+- Any UI work: `docs/knowledge/DESIGN_SYSTEM.md`.
+- Past decisions and pitfalls: grep `docs/knowledge/decisions/` and `learnings/` by tag or legacy id (e.g. `DEC-008`).
+  Entries tagged for Spring, Redis, Qdrant, Ollama or the old admin describe the retired backend.
 - Known gaps: `docs/TODO.md`. Legacy specs 001-014 (v2 playbook format) in `specs/0NN-*`, reference only.
 
 ## Hard invariants
 1. Doc comment on every function: intent, the decision it encodes, gotchas. Never paraphrase the signature.
-2. Coverage is risk-based (DEC-006): heavy on RFQ capture, agent tool contract, event consumer, auth. No padding.
+2. Coverage is risk-based (DEC-006): heavy on the enquiry flow and access control. No padding.
 3. Never assume an external schema (API response, payload, DB). If not derivable from code, stop and ask.
-4. Confidential uploads go to a paid or private model only (DEC-005).
-5. Model provider is swappable via Spring AI config; never hard-wire one.
-6. Chat never blocks on email or embedding; side effects go through Redis Streams to the worker (DEC-004).
-7. Tool calls decide what is saved: the model gathers, `capture_rfq` validates and persists.
-8. LLM hardening: rate limit, max-token cap, prompt-injection resistance, fall back to the plain RFQ form on quota.
-9. `lead.created` consumer needs retry + dead-letter; a real enquiry is never lost.
-10. Public forms: honeypot + rate limit. Secrets in env, never the repo.
-11. SEO, performance and accessibility budgets are correctness on marketing pages.
+4. A real enquiry is never lost: save it before emailing, record email failures, and retry them.
+5. `enquiries` and `users` are staff-only. Payload's Local API skips access rules by default, so public pages never
+   query those two collections.
+6. Public form: honeypot + rate limit. Never echo visitor input in the confirmation email.
+7. Schema changes ship as committed Payload migrations; no schema push against a shared database.
+8. This repo is public. Secrets, the company book, its photos and seed content stay out of it (`docs/content/`, ignored).
+9. Every third-party photo carries its credit. Nothing is indexable until launch is approved (DEC-008).
+10. SEO, performance and accessibility budgets are correctness on public pages.
+11. Public pages are server components; client code only for the mobile menu, register search and quote form.
 12. Versioning is per-deploy, not per-feature: tag releases on deploy.
-13. Fixed gotchas to keep: admin security chain stays scoped to `/api/admin/**` (DEC-029); render uploaded URLs via
-    `resolveUploadUrl()` (PITFALL-011); client components never call public SSR clients (PITFALL-010).
 
 ## Workflow (rx)
 - New work: `/rx:feature ALEF-NNN` (next free number; `--quick` for small changes), then `/rx:next` until done.

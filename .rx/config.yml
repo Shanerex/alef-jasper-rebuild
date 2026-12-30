@@ -1,8 +1,8 @@
 # rx config for alef-rebuild (flat key: value only)
-test_cmd: (cd api && ./mvnw -q test) && (cd web && npx tsc --noEmit)
+test_cmd: (cd web && npm test && npx tsc --noEmit)
 test_timeout: 600
-source_globs: api/src/main/**,web/src/**,api/pom.xml,web/package.json
-test_globs: api/src/test/**
+source_globs: web/src/**,web/package.json
+test_globs: web/tests/**
 lint_cmd:
 version_file:
 version_bump: release
