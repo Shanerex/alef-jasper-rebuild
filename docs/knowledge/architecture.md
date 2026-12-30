@@ -4,70 +4,59 @@
 
 ## System overview
 
-A modern, lead-generating rebuild of the ALEF Architectural & Cadding Services site, a GCC rebar detailing and structural drafting consultancy. The site converts a strong portfolio and capacity story into qualified RFQs. Its centerpiece is an AI concierge that answers grounded capability questions and captures structured leads.
+A marketing site for ALEF (Dubai) and Jasper (India). Gulf contractors look at the services, projects, team and offices, then request a quote. ALEF staff edit all content and read enquiries in the same app.
 
-The whole system runs locally via `docker compose up` at zero cost for the demo. It can become the primary production site without a rewrite.
+One Next.js app with Payload CMS inside it, and one Postgres database. There is one GCC-facing site; India appears as delivery capacity.
 
-What it is NOT: an e-commerce site, a public CAD viewer, or a quoting engine. It does not store payments.
+What it is NOT: an e-commerce site, a client portal, a CAD viewer or a quoting engine. It has no AI features and takes no files from visitors.
 
 ## Components
 
-- **web**: Next.js + TypeScript + Tailwind + shadcn/ui. Marketing pages, project pages, and a streaming chat UI over SSE.
-- **api**: Spring Boot 4 + Spring AI. Content read, RFQ and leads, and the concierge (ChatClient + `@Tool` beans + advisors). RAG over Qdrant. Also runs the internal admin console's auth layer (Spring Security; single admin credential persisted in `admin_credential`, seeded from env — `ADMIN_USERNAME`/`ADMIN_PASSWORD_HASH` — on first boot only and mutable at runtime via `POST /api/admin/password`) and serves uploaded content assets under `/uploads/**` from a local Docker volume.
-- **worker**: same Spring codebase, `worker` profile. Consumes Redis Streams (lead.created, kb.changed).
-- **postgres**: projects, leads, portal data.
-- **qdrant**: knowledge-base vectors for RAG.
-- **redis**: event streams, cache, rate limiting, and the admin session store (Spring Session).
-- **ollama**: local LLM and embeddings (llama3.2 + nomic-embed-text).
+- **web**: Next.js (App Router). `src/app/(site)/` holds public pages; `src/app/(payload)/` holds the admin and Payload's API. Each group has its own root layout.
+- **postgres**: all content, staff users and enquiries. Neon when deployed, Docker locally.
+- **media storage**: Vercel Blob when deployed, local disk in development.
+- **email**: Resend. Enquiry notices, visitor confirmations, staff password resets.
 
 ## Constraints (do not violate)
 
-1. Local-first. The full system runs with `docker compose up` and no external accounts for the demo.
-2. Backend is Java: Spring Boot + Spring AI. The point is to learn Spring's AI stack.
-3. The model provider is swappable by Spring AI config. Never hard-wire one provider.
-4. The chat response never blocks on email or embedding. Side effects go through Redis Streams to the worker.
-5. Confidential client documents are never sent to any model tier that trains on submitted data. Only a paid or private model may process uploads.
-6. Tool calls are the source of truth for what gets saved. The model gathers; the `capture_rfq` tool validates and persists.
-7. Keep a low-cost, non-GCP upgrade path. Never assume paid infrastructure for the demo.
+1. One deployable app and one database. A new service needs a decision entry.
+2. Local development needs only Docker and Node, no external accounts. Without a Resend key, emails are logged.
+3. Public pages are static and read through Payload's Local API. Content hooks revalidate the pages they affect.
+4. Enquiries are saved before any email is sent. An email failure never fails the visitor's request.
+5. `enquiries` and `users` are staff-only. GraphQL is off.
+6. The demo fits free tiers. Vercel Hobby is non-commercial, so ALEF adopting the site means moving to a paid plan.
+7. The repo is public. The company book, its photos and the seed content live in the ignored `docs/content/`.
+8. The site is `noindex` until launch is approved. DEC-008 cleared project names for local demo only: a human confirms before the first public deploy.
 
 ## Production-readiness bar (risk-based, not uniform)
 
-Rigor goes where failure is expensive:
-- Heavy tests on RFQ capture, the agent tool contract, the event consumer, and auth (when the portal lands).
-- LLM hardening: rate limiting, max-token caps, prompt-injection resistance, graceful fallback when a free quota is hit.
-- Lead delivery is reliable: retry and dead-letter on the `lead.created` consumer so a real enquiry is never lost.
-- Form abuse mitigation (honeypot plus rate limit), input validation, secrets in env not repo.
-- SEO, performance, and accessibility budgets are treated as correctness for a marketing site.
-- Doc comment on every function (intent and gotchas). Coverage is risk-based, not a uniform floor.
+- Heavy tests on the enquiry flow (validation, honeypot, rate limit, save before email, failure and retry) and on access control.
+- The first staff user is seeded from env before a deploy is reachable, because Payload lets anyone create the first user.
+- Login lockout on. Secrets in env, not the repo.
+- Rate limit: 5 enquiries per hour per visitor, counted in Postgres by a keyed hash of the IP. Raw IPs are not stored.
+- SEO, performance and accessibility budgets are correctness.
 
 ## Data model
 
 ```
-project  { id, slug, name, sector, country, status, image, description,
-           main_contractor, client, consultant, location,
-           scope[], featurable, created_at, updated_at }
-team     { id, name, role, company, email, photo, display_order, active, created_at, updated_at }
-office   { id, office_key, name, address_lines[], phones[], email, map_query, display_order, ... }
-sample   { id, slug, title, category, preview, file, display_order, created_at, updated_at }
-lead     { id, created_at, source, name, email, company, phone, message,
-           project_name, sector, country, scope[], tonnage,
-           drawing_count, software_standard, deadline, attachment_ref,
-           conversation_ref }
-trust_content { id, item_key, item_type, label, value, unit, display_order, created_at, updated_at }
-admin_credential { id, username, password_hash, updated_at }   // single row; BCrypt hash only
-kb_chunk // in Qdrant: { id, source_type, source_ref, text, vector, payload }
+register-entries { number (unique), name, owner?, contractor? }            // all 144 jobs; blank party shows a dash
+projects         { slug, name, sector, location, photo, summary?, order, registerEntries[] }  // 20 featured profiles
+team             { name, title, office, department?, photo, order, active }
+offices          { name, company, role, address, phones[], email?, contact?, mapUrl, order }
+services         { title, description, order }
+media            { file, alt, credit?, isRendering }
+enquiries        { name, company, email, phone, project, scope, submissionDate, message, status, emailStatus, ipHash }
+users            { email, password hash }                                  // staff, single role
+globals          homepage, company (facts, history), clients, site settings (recipients, phone, footer)
 ```
 
-## Modules and entry points (as built)
+`projects` and `register-entries` are separate because one profile can cover several entries.
 
-- api entry `com.alef.api.AlefApiApplication` (pom currently Spring Boot 3.4.1). Public read/write packages under `com.alef.api`, each controller/service/repository/entity/dto: `portfolio` (`/api/projects`), `trust` (`/api/trust/overview`), `team`, `office`, `lead` (`POST /api/leads`, honeypot + Redis rate limit), `sample` (entity/repo only).
-- `admin/*`: `security` (filter chain scoped to `/api/admin/**`, CSRF, Redis session, credential seeder), CRUD for `project`/`team`/`trust`/`sample` reusing the public entities, `upload` (validated multipart, `/uploads/**` static handler), `kb` (AFTER_COMMIT `kb.changed` producer), `error`.
-- Schema: Flyway `api/src/main/resources/db/migration` V1–V14 (V13 unused). `application.yml` profile `worker` sets `web-application-type: none`; no stream consumer exists yet.
-- web: `src/app/layout.tsx` (no chrome), `(marketing)/` public pages with nav/footer, `admin/login` and `admin/(protected)/` console, `src/middleware.ts` cookie guard for `/admin/**`. Typed clients in `src/lib/api/` (public SSR clients vs `admin-*.ts` over `admin-client.ts` with credentials + CSRF).
-- Flow: browser -> web (SSR fetch to api for public pages; browser fetch to `/api/admin/**` with cookie) -> api -> postgres; admin project writes -> Redis Stream `kb.changed`.
+## Transition
 
-## Open architectural questions
+`api/`, Redis, Qdrant and Ollama are the retired stack. They keep serving the old pages until ALEF-016 replaces those pages and ALEF-017 replaces the enquiry form and deletes them. Order: ALEF-015 CMS foundation, ALEF-016 public site, ALEF-017 enquiries and removal, ALEF-018 demo deploy.
 
-- Lead delivery target: email only, or also a Google Sheet / CRM?
-- Qdrant vs PGVector for v1 (one fewer container if PGVector).
-- Where the bilingual content (008) is stored once project descriptions get localized.
+## Open questions
+
+- Photo permissions and clearance to name projects and clients publicly.
+- Enquiry inbox and DNS access for `alef-jasper.com`.
