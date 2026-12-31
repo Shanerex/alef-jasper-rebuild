@@ -48,7 +48,7 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 
 ## Features
 
-Run `/rx:status --all` for live feature status. Legacy feature specs 001–014 live under `specs/0NN-*`.
+See [docs/roadmap.md](docs/roadmap.md) for the spec order and what each spec covers. Run `/rx:status --all` for live feature status. Legacy feature specs 001–014 live under `specs/0NN-*`.
 
 ---
 

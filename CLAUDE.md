@@ -45,5 +45,6 @@ Not: e-commerce, a client portal, a CAD viewer or a quoting engine. No AI featur
 
 ## Workflow (rx)
 - New work: `/rx:feature ALEF-NNN` (next free number; `--quick` for small changes), then `/rx:next` until done.
-- Specs live in `specs/<id>/`; file formats and caps are in the rx-spec skill. `/rx:status` shows progress.
+- Specs live in `specs/<id>/`; their order, and what, why and how for each, is in `docs/roadmap.md`. File formats and
+  caps are in the rx-spec skill. `/rx:status` shows progress.
 - Base branch `main`. CLAUDE.md, `docs/knowledge/` (except new decision/learning files) and `.rx/` change only in a human PR.
