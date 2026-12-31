@@ -1,0 +1,9 @@
+{
+  "facts": [
+    {
+      "label": "Test fact",
+      "value": "42"
+    }
+  ],
+  "history": "A made-up history used in tests."
+}

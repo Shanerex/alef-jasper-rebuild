@@ -1,0 +1,27 @@
+[
+  {
+    "slug": "sample-tower",
+    "name": "Sample Tower",
+    "sector": "Commercial",
+    "location": "Testville",
+    "summary": "A made-up tower used in tests.",
+    "order": 1,
+    "registerNumbers": [
+      1
+    ],
+    "photo": "tower"
+  },
+  {
+    "slug": "sample-hall",
+    "name": "Sample Hall",
+    "sector": "Retail",
+    "location": "Testville",
+    "summary": null,
+    "order": 2,
+    "registerNumbers": [
+      2,
+      3
+    ],
+    "photo": "hall"
+  }
+]

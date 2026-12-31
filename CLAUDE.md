@@ -13,7 +13,10 @@ Not: e-commerce, a client portal, a CAD viewer or a quoting engine. No AI featur
 - Transition: `api/` (Spring Boot), Redis, Qdrant and Ollama are frozen and are deleted in ALEF-017. Do not extend them.
 
 ## Run and test
-- `docker compose up db`, then `cd web && npm run dev` (site and `/admin` on :3000). Until ALEF-015 lands: `make up`.
+- Node 24 first on `PATH` for every `web/` command (macOS: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`).
+- First run: `docker compose up -d db`, copy `.env.example` to `web/.env` and fill it in, then in `web/`: `npm ci`,
+  `npm run migrate`, `npm run seed`. If port 5432 is taken, set `DB_PORT` (see `web/README.md`).
+- Daily: `docker compose up -d db`, then `cd web && npm run dev` (site and `/admin` on :3000).
 - Test: `(cd web && npm test && npx tsc --noEmit)`. No lint gate yet (see `docs/TODO.md`).
 - Build gate: `(cd web && npm run build)` against a migrated, seeded database.
 - Env vars: see `.env.example`.

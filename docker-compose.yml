@@ -1,6 +1,6 @@
 # Local-first stack for the ALEF rebuild. Zero cost, no external accounts.
 # Datastores + Ollama can run before any app code exists:
-#   docker compose up -d postgres qdrant redis ollama   (or: make infra-up)
+#   docker compose up -d db qdrant redis ollama   (or: make infra-up)
 # The web/api/worker services build once the Dev agent scaffolds them.
 
 services:
@@ -9,6 +9,11 @@ services:
     ports: ["3000:3000"]
     environment:
       API_BASE_URL: http://api:8080
+      # CMS (ALEF-015). Payload's config refuses to start without these. The CMS database is
+      # `alef_cms` on the same server; it is created by `npm run migrate` from web/.
+      # The supported way to use /admin is `npm run dev`; this container has no media volume.
+      DATABASE_URL: postgres://alef:alef@db:5432/alef_cms
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-only-compose-secret-not-for-deploy}
     depends_on: [api]
 
   api:
@@ -35,7 +40,7 @@ services:
     volumes:
       - alef-uploads:/var/alef/uploads
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
 
   worker:
@@ -51,16 +56,21 @@ services:
       SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
       SPRING_AI_OLLAMA_EMBEDDING_MODEL: nomic-embed-text
     depends_on:
-      postgres:
+      db:
         condition: service_healthy
 
-  postgres:
+  # Renamed from `postgres` in ALEF-015. The alias keeps Spring's JDBC host name working.
+  # Host port: set DB_PORT when 5432 is taken by another project's Postgres.
+  db:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: alef
       POSTGRES_USER: alef
       POSTGRES_PASSWORD: alef
-    ports: ["5432:5432"]
+    ports: ["${DB_PORT:-5432}:5432"]
+    networks:
+      default:
+        aliases: [postgres]
     volumes:
       - ./infra/pgdata:/var/lib/postgresql/data
     healthcheck:

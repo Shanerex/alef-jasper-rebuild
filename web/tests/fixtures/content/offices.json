@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Test Office One",
+    "company": "Example Co One",
+    "role": "Head office",
+    "address": "1 Example Street, Testville",
+    "phones": [
+      "+000 0 000 0001"
+    ],
+    "email": "one@example.invalid",
+    "contact": null,
+    "mapUrl": "https://example.invalid/map?q=1",
+    "order": 1
+  },
+  {
+    "name": "Test Office Two",
+    "company": "Example Co Two",
+    "role": "Branch",
+    "address": "2 Example Street, Testville",
+    "phones": [],
+    "email": null,
+    "contact": "Test Person Two",
+    "mapUrl": "https://example.invalid/map?q=2",
+    "order": 2
+  }
+]

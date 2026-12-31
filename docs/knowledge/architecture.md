@@ -47,7 +47,11 @@ services         { title, description, order }
 media            { file, alt, credit?, isRendering }
 enquiries        { name, company, email, phone, project, scope, submissionDate, message, status, emailStatus, ipHash }
 users            { email, password hash }                                  // staff, single role
-globals          homepage, company (facts, history), clients, site settings (recipients, phone, footer)
+globals:
+  homepage       { heroHeading, heroText, heroImage?, featuredProjects[] }
+  company        { facts[], history }
+  clients        { names[] }
+  site settings  { recipients[], phone, footerText }
 ```
 
 `projects` and `register-entries` are separate because one profile can cover several entries.
@@ -55,6 +59,8 @@ globals          homepage, company (facts, history), clients, site settings (rec
 ## Transition
 
 `api/`, Redis, Qdrant and Ollama are the retired stack. They keep serving the old pages until ALEF-016 replaces those pages and ALEF-017 replaces the enquiry form and deletes them. Order: ALEF-015 CMS foundation, ALEF-016 public site, ALEF-017 enquiries and removal, ALEF-018 demo deploy.
+
+Until ALEF-017, the Postgres server holds two databases: `alef` (Spring) and `alef_cms` (Payload). ALEF-017 drops `alef`.
 
 ## Open questions
 

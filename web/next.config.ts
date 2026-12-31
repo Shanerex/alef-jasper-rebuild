@@ -1,10 +1,12 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 /**
  * Next.js configuration.
  *
  * output: "standalone" produces a minimal server bundle suitable for the
- * Docker runtime stage, keeping the image small.
+ * Docker runtime stage, keeping the image small. `withPayload` wires Payload's
+ * admin into the build (bundling and server-only externals).
  */
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -20,4 +22,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig);

@@ -1,0 +1,34 @@
+[
+  {
+    "key": "tower",
+    "file": "tower.png",
+    "alt": "A made-up tower",
+    "credit": "Example Studio",
+    "isRendering": true,
+    "page": 2
+  },
+  {
+    "key": "hall",
+    "file": "hall.png",
+    "alt": "A made-up hall",
+    "credit": null,
+    "isRendering": false,
+    "page": 3
+  },
+  {
+    "key": "portrait-a",
+    "file": "portrait-a.png",
+    "alt": "Test Person One",
+    "credit": null,
+    "isRendering": false,
+    "page": 1
+  },
+  {
+    "key": "portrait-b",
+    "file": "portrait-b.png",
+    "alt": "Test Person Two",
+    "credit": "Example Studio",
+    "isRendering": false,
+    "page": 1
+  }
+]
