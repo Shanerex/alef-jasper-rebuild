@@ -4,7 +4,7 @@
 
 # Just the datastores + Ollama. Works on day one, before app code exists.
 infra-up:
-	docker compose up -d postgres qdrant redis ollama
+	docker compose up -d db qdrant redis ollama
 
 # Everything (needs web/ and api/ scaffolded by the Dev agent first).
 up:

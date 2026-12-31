@@ -1,0 +1,20 @@
+[
+  {
+    "number": 1,
+    "name": "Sample Tower",
+    "owner": "Sample Owner",
+    "contractor": "Sample Contractor"
+  },
+  {
+    "number": 2,
+    "name": "Sample Hall",
+    "owner": null,
+    "contractor": null
+  },
+  {
+    "number": 3,
+    "name": "Sample Hall Annex",
+    "owner": "Sample Owner",
+    "contractor": null
+  }
+]

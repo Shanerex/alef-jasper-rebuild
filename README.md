@@ -59,7 +59,7 @@ Run `/rx:status --all` for live feature status. Legacy feature specs 001–014 l
 Works before any app code exists:
 
 ```bash
-make infra-up      # postgres · qdrant · redis · ollama
+make infra-up      # db (Postgres) · qdrant · redis · ollama
 make pull-models   # pulls llama3.2 and nomic-embed-text into Ollama
 ```
 
@@ -77,7 +77,7 @@ make up            # docker compose up --build
 |---------|------|
 | web (Next.js) | 3000 |
 | api (Spring Boot) | 8080 |
-| postgres | 5432 |
+| db (Postgres) | 5432, or `DB_PORT` if another project holds 5432 |
 | qdrant | 6333 |
 | redis | 6379 |
 | ollama | 11434 |

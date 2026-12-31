@@ -1,0 +1,8 @@
+{
+  "heroHeading": "Test heading",
+  "heroText": "Test hero text.",
+  "heroImage": "tower",
+  "featuredProjects": [
+    "sample-tower"
+  ]
+}
