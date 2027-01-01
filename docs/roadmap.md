@@ -12,7 +12,7 @@ Live progress is in each `specs/<id>/state.md` (or `/rx:status --all`). If this 
 |---|---|---|---|---|---|
 | 1 | [ALEF-015](#alef-015-cms-foundation) | CMS foundation | - | full | done |
 | 2 | [ALEF-016](#alef-016-public-site) | Public site | 015 | full | done |
-| 3 | [ALEF-017](#alef-017-enquiries-and-removal-of-the-old-stack) | Enquiries, and removal of the old stack | 016 | full | not started |
+| 3 | [ALEF-017](#alef-017-enquiries-and-removal-of-the-old-stack) | Enquiries, and removal of the old stack | 016 | full | done |
 | 4 | [Optional](#optional-before-the-demo) | Any of ALEF-008, ALEF-013, ALEF-014 | see that section | mixed | undecided |
 | 5 | [ALEF-018](#alef-018-demo-deploy) | Demo deploy | 017, plus any optional spec taken | full | not started |
 
@@ -77,6 +77,9 @@ Done 2027-01-01. [Requirements](../specs/ALEF-016/requirements.md), [plan](../sp
   their own before G2.
 
 ## ALEF-017 Enquiries, and removal of the old stack
+
+Done 2027-01-01. [Requirements](../specs/ALEF-017/requirements.md), [plan](../specs/ALEF-017/plan.md),
+[review](../specs/ALEF-017/review.md).
 
 - **What:** a "Request a quote" form, an `enquiries` collection that only staff can read, a notice email to ALEF, a
   confirmation to the visitor, and password-reset email for staff. Then the old stack is deleted: `api/`, the worker,

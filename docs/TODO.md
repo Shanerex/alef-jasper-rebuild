@@ -2,16 +2,18 @@
 
 Moved from CLAUDE.md when the repo adopted rx (2026-12-30). Feature branches may edit this file.
 
-- Decide lead delivery target (email only vs email plus Google Sheet/CRM).
-- Seed remaining ~23 projects (15 of ~38 seeded in V2).
+- Decide whether enquiries should also go to a Google Sheet or CRM (today: saved in `/admin` and emailed).
+- No retention limit on `enquiries`: rows, including names, emails and messages, are kept until staff delete them. Decide a period and add a deletion job.
 - Before public deploy, revisit marquee project-name clearance (cleared for local demo only, DEC-008).
-- Team photo assets not yet uploaded; `TeamMemberCard` shows an initials fallback (photo = NULL in seed).
-- Lead delivery (email notification on `lead.created`) not implemented, deferred (DEC-018).
-- `sample` table (feature 012) ships empty, no V13 seed; feature 004's public read path and demo content are future work.
-- Orphaned uploads (uploaded then never saved to a record, or replaced) are not garbage-collected; accepted for v1.
-- `kb.changed` has no consumer yet (feature 001 unbuilt); events accumulate harmlessly on the Redis Stream.
 - Build gate: `(cd web && npm run build)` against a migrated, seeded database (there is no `web` container any more; ALEF-016).
-- `worker` container fails under `docker compose up --build`: `AdminSecurityConfig` has no profile/web-application guard, so it loads in the `worker` profile's non-web context and crashes resolving `MvcRequestMatcher` (DEC-032, PITFALL-009). Must be fixed before feature 001 needs the worker.
 - Set up ESLint for `web/`: no config exists, so `next lint` (deprecated) stops at an interactive prompt. Migrate to the ESLint CLI (`npx @next/codemod@canary next-lint-to-eslint-cli .`), then set `lint_cmd` in `.rx/config.yml` (human PR).
-- Upgrade `spring-boot-starter-parent` 3.4.1 to 3.5.x (PaddleUp is on 3.5.16), then drop the `byte-buddy.version` override in `api/pom.xml`.
 - Office map links are not checked for http(s) (ALEF-016 review, S-6). React blocks `javascript:` links, so this is hardening only.
+
+## For ALEF-018 (the host)
+
+- Set `CLIENT_IP_HEADER` to the one header the host overwrites with the visitor's address, and test a spoofed value on the real host. Unset, every visitor shares 5 enquiries an hour and real enquiries get refused.
+- Set `CRON_SECRET` and `SITE_URL`, plus `RESEND_API_KEY`, `MAIL_FROM` and `ENQUIRY_TO` (see `.env.example`).
+- Add a Vercel Schedule in `vercel.json` that calls `GET /api/enquiry-emails/retry` every 15 minutes (`requestMethod: GET`; path targets default to POST).
+- Confirm how a Schedules request authenticates and whether it can send `Authorization: Bearer <CRON_SECRET>`. Until confirmed, new enquiries are the only automatic retry trigger on the host.
+- Set the Payload `serverURL` and CSRF allowlist (the request-origin warning in the logs), and the DNS for the sender domain.
+- Add a host rate limit on `POST /api/users/forgot-password`, required before the site is public (ALEF-017 review, S-10): a flood drops real staff resets, and anyone who knows a staff address can spend the Resend quota that enquiry notices share.
