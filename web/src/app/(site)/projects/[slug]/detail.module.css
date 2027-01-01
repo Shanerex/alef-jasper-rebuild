@@ -1,0 +1,66 @@
+/* Project detail: photo on 8 of 12 columns and the facts on 4 from 64rem; stacked below. */
+:global(.aj) .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--aj-gap);
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  :global(.aj) .photo {
+    grid-column: span 8;
+  }
+  :global(.aj) .facts {
+    grid-column: span 4;
+  }
+}
+
+:global(.aj) .layout > * {
+  min-width: 0;
+}
+
+:global(.aj) .facts dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+}
+
+:global(.aj) .facts dt {
+  font: 700 0.75rem/1.5 var(--aj-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--label);
+}
+
+:global(.aj) .facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+:global(.aj) .entries {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+:global(.aj) .entries li {
+  display: flex;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+:global(.aj) .entries .num {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+:global(.aj) .entries li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

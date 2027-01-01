@@ -1,0 +1,5 @@
+:global(.aj) .band {
+  display: grid;
+  gap: 1.25rem;
+  justify-items: start;
+}

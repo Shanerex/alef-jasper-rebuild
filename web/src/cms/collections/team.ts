@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshCollectionHooks } from "../refresh";
 
 /**
  * A team member. `active` defaults to true: hiding someone is an edit, not a
@@ -9,6 +10,7 @@ import { isStaff } from "../access";
 export const Team: CollectionConfig = {
   slug: "team",
   admin: { useAsTitle: "name", defaultColumns: ["name", "title", "office", "active"] },
+  hooks: refreshCollectionHooks,
   defaultSort: "order",
   access: { read: isStaff, create: isStaff, update: isStaff, delete: isStaff },
   fields: [

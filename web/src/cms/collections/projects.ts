@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshCollectionHooks } from "../refresh";
 
 /**
  * A portfolio project. `sector` is free text so a new sector needs no
@@ -10,6 +11,7 @@ import { isStaff } from "../access";
 export const Projects: CollectionConfig = {
   slug: "projects",
   admin: { useAsTitle: "name", defaultColumns: ["name", "sector", "location", "order"] },
+  hooks: refreshCollectionHooks,
   defaultSort: "order",
   access: { read: isStaff, create: isStaff, update: isStaff, delete: isStaff },
   fields: [

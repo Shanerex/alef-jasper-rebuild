@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshCollectionHooks } from "../refresh";
 
 /**
  * One row of the book's project register. `number` is stored as an integer
@@ -10,6 +11,7 @@ import { isStaff } from "../access";
 export const RegisterEntries: CollectionConfig = {
   slug: "register-entries",
   admin: { useAsTitle: "name", defaultColumns: ["number", "name", "owner", "contractor"] },
+  hooks: refreshCollectionHooks,
   defaultSort: "number",
   access: { read: isStaff, create: isStaff, update: isStaff, delete: isStaff },
   fields: [

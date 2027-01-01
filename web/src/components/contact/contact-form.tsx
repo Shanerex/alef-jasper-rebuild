@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { submitLead } from "@/lib/api/leads";
 import type { LeadPayload } from "@/lib/types/lead";
+import styles from "./contact-form.module.css";
 
 /**
  * Contact form — client component (design §7, F11-AC6).
@@ -19,11 +20,15 @@ import type { LeadPayload } from "@/lib/types/lead";
  * submissions without persisting a row — the bot cannot detect the trap.
  *
  * Client validation runs before POST for instant feedback but the server
- * re-validates authoritatively. Gold left-border on field errors (no new color).
+ * re-validates authoritatively.
+ *
+ * ALEF-016 restyled it with the site stylesheet and a CSS module (no Tailwind); the fields,
+ * checks, messages and behaviour are unchanged, and it posts to /legacy-api/leads (see
+ * lib/api/leads.ts). ALEF-017 replaces it with the new quote form.
  *
  * Accessibility: honeypot aria-hidden + tabIndex=-1; error messages linked
- * via aria-describedby; disabled uses the HTML disabled attribute; visible
- * gold focus outline on inputs.
+ * via aria-describedby and marked aria-invalid; disabled uses the HTML disabled
+ * attribute; the site's visible focus outline on inputs.
  */
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -121,30 +126,14 @@ export function ContactForm() {
   // ── Success panel ────────────────────────────────────────────────────────────
   if (status === "success") {
     return (
-      <div className="max-w-[560px]">
-        <div className="mb-5 h-[1px] w-7 bg-gold" />
-        <p
-          className="mb-3 font-sans text-[10px] font-bold uppercase text-gold"
-          style={{ letterSpacing: "0.22em" }}
-        >
-          Enquiry received
+      <div className={styles.success}>
+        <p className="aj-label">Enquiry received</p>
+        <h2>Thank you &mdash; we&rsquo;ve got your enquiry.</h2>
+        <p>
+          A member of the ALEF team will get back to you shortly. For anything urgent, call the Dubai office on{" "}
+          <a href="tel:+97142513840">+971 4 2513840</a>.
         </p>
-        <h3 className="mb-4 font-serif text-[26px] font-normal text-text-primary">
-          Thank you — we&rsquo;ve got your enquiry.
-        </h3>
-        <p className="mb-8 font-sans text-[13px] font-normal leading-[1.7] text-text-muted">
-          A member of the ALEF team will get back to you shortly. For anything
-          urgent, call the Dubai office on{" "}
-          <a href="tel:+97142513840" className="text-gold hover:text-gold-light">
-            +971 4 2513840
-          </a>
-          .
-        </p>
-        <button
-          onClick={resetToIdle}
-          className="font-sans text-[10px] font-bold uppercase text-gold transition-colors hover:text-gold-light"
-          style={{ letterSpacing: "0.12em" }}
-        >
+        <button type="button" onClick={resetToIdle}>
           Send another enquiry &rarr;
         </button>
       </div>
@@ -153,10 +142,9 @@ export function ContactForm() {
 
   // ── Top-of-form error banner copy ────────────────────────────────────────────
   const errorBanner: Record<ErrorKind, string> = {
-    validation:
-      "Please check the highlighted fields and try again.",
+    validation: "Please check the highlighted fields and try again.",
     rate_limit:
-      "You’ve sent a few enquiries already. Please wait a little while before sending another — or call us on +971 4 2513840.",
+      "You’ve sent a few enquiries already. Please wait a little while before sending another — or call us on +971 4 2513840.",
     server:
       "Something went wrong on our side and your enquiry didn’t send. Please try again, or email us directly at alefllc@eim.ae.",
   };
@@ -166,28 +154,16 @@ export function ContactForm() {
 
   // ── Form ─────────────────────────────────────────────────────────────────────
   return (
-    <form
-      onSubmit={handleSubmit}
-      noValidate
-      className="max-w-[560px] space-y-6"
-    >
+    <form onSubmit={handleSubmit} noValidate className={styles.form}>
       {/* Top-of-form error banner */}
       {hasError && (
-        <div
-          className="border-l-2 border-gold py-2 pl-4 font-sans text-[12px] font-normal text-text-secondary"
-          role="alert"
-        >
+        <div className={styles.banner} role="alert">
           {errorBanner[errorKind]}
         </div>
       )}
 
       {/* Name */}
-      <Field
-        id="cf-name"
-        label="Your Name"
-        error={fieldErrors.name}
-        required
-      >
+      <Field id="cf-name" label="Your Name" required>
         <input
           ref={nameRef}
           id="cf-name"
@@ -196,29 +172,19 @@ export function ContactForm() {
           autoComplete="name"
           disabled={isSubmitting}
           aria-required="true"
+          aria-invalid={fieldErrors.name ? true : undefined}
           aria-describedby={fieldErrors.name ? "cf-name-err" : undefined}
-          className="w-full bg-surface-2 px-4 py-3 font-sans text-[12px] font-light text-text-primary placeholder-text-disabled outline-none transition-colors focus:border-gold disabled:opacity-50"
-          style={{
-            border: fieldErrors.name
-              ? "1px solid rgba(196,151,58,0.25)"
-              : "1px solid rgba(196,151,58,0.25)",
-            borderLeft: fieldErrors.name ? "2px solid #C4973A" : undefined,
-          }}
+          className={fieldErrors.name ? styles.invalid : undefined}
         />
         {fieldErrors.name && (
-          <p id="cf-name-err" className="mt-1 font-sans text-[11px] text-text-secondary">
+          <p id="cf-name-err" className={styles.fieldError}>
             {fieldErrors.name}
           </p>
         )}
       </Field>
 
       {/* Email */}
-      <Field
-        id="cf-email"
-        label="Email"
-        error={fieldErrors.email}
-        required
-      >
+      <Field id="cf-email" label="Email" required>
         <input
           ref={emailRef}
           id="cf-email"
@@ -227,15 +193,12 @@ export function ContactForm() {
           autoComplete="email"
           disabled={isSubmitting}
           aria-required="true"
+          aria-invalid={fieldErrors.email ? true : undefined}
           aria-describedby={fieldErrors.email ? "cf-email-err" : undefined}
-          className="w-full bg-surface-2 px-4 py-3 font-sans text-[12px] font-light text-text-primary placeholder-text-disabled outline-none transition-colors focus:border-gold disabled:opacity-50"
-          style={{
-            border: "1px solid rgba(196,151,58,0.25)",
-            borderLeft: fieldErrors.email ? "2px solid #C4973A" : undefined,
-          }}
+          className={fieldErrors.email ? styles.invalid : undefined}
         />
         {fieldErrors.email && (
-          <p id="cf-email-err" className="mt-1 font-sans text-[11px] text-text-secondary">
+          <p id="cf-email-err" className={styles.fieldError}>
             {fieldErrors.email}
           </p>
         )}
@@ -243,39 +206,16 @@ export function ContactForm() {
 
       {/* Phone (optional) */}
       <Field id="cf-phone" label="Phone (optional)">
-        <input
-          ref={phoneRef}
-          id="cf-phone"
-          type="tel"
-          placeholder="+971 …"
-          autoComplete="tel"
-          disabled={isSubmitting}
-          className="w-full bg-surface-2 px-4 py-3 font-sans text-[12px] font-light text-text-primary placeholder-text-disabled outline-none transition-colors focus:border-gold disabled:opacity-50"
-          style={{ border: "1px solid rgba(196,151,58,0.25)" }}
-        />
+        <input ref={phoneRef} id="cf-phone" type="tel" placeholder="+971 …" autoComplete="tel" disabled={isSubmitting} />
       </Field>
 
       {/* Company (optional) */}
       <Field id="cf-company" label="Company (optional)">
-        <input
-          ref={companyRef}
-          id="cf-company"
-          type="text"
-          placeholder="Company name"
-          autoComplete="organization"
-          disabled={isSubmitting}
-          className="w-full bg-surface-2 px-4 py-3 font-sans text-[12px] font-light text-text-primary placeholder-text-disabled outline-none transition-colors focus:border-gold disabled:opacity-50"
-          style={{ border: "1px solid rgba(196,151,58,0.25)" }}
-        />
+        <input ref={companyRef} id="cf-company" type="text" placeholder="Company name" autoComplete="organization" disabled={isSubmitting} />
       </Field>
 
       {/* Message */}
-      <Field
-        id="cf-message"
-        label="How can we help?"
-        error={fieldErrors.message}
-        required
-      >
+      <Field id="cf-message" label="How can we help?" required>
         <textarea
           ref={messageRef}
           id="cf-message"
@@ -283,52 +223,30 @@ export function ContactForm() {
           placeholder="Tell us about your project, scope, or timeline."
           disabled={isSubmitting}
           aria-required="true"
+          aria-invalid={fieldErrors.message ? true : undefined}
           aria-describedby={fieldErrors.message ? "cf-message-err" : undefined}
-          className="w-full resize-y bg-surface-2 px-4 py-3 font-sans text-[12px] font-light text-text-primary placeholder-text-disabled outline-none transition-colors focus:border-gold disabled:opacity-50"
-          style={{
-            border: "1px solid rgba(196,151,58,0.25)",
-            borderLeft: fieldErrors.message ? "2px solid #C4973A" : undefined,
-          }}
+          className={fieldErrors.message ? styles.invalid : undefined}
         />
         {fieldErrors.message && (
-          <p id="cf-message-err" className="mt-1 font-sans text-[11px] text-text-secondary">
+          <p id="cf-message-err" className={styles.fieldError}>
             {fieldErrors.message}
           </p>
         )}
       </Field>
 
       {/* Honeypot — hidden from real users, must not interfere with normal form flow */}
-      <div style={{ position: "absolute", left: "-9999px" }} aria-hidden="true">
+      <div className={styles.honeypot} aria-hidden="true">
         <label htmlFor="cf-website">Website</label>
-        <input
-          ref={websiteRef}
-          id="cf-website"
-          name="website"
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-        />
+        <input ref={websiteRef} id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
       {/* Submit button */}
       {isSubmitting ? (
-        <button
-          type="button"
-          disabled
-          className="w-full bg-page px-8 py-[14px] font-sans text-[10px] font-bold uppercase text-text-muted opacity-50 sm:w-auto"
-          style={{
-            letterSpacing: "0.14em",
-            border: "1px solid rgba(196,151,58,0.25)",
-          }}
-        >
+        <button type="button" disabled className={`aj-button ${styles.submit}`}>
           Sending&hellip;
         </button>
       ) : (
-        <button
-          type="submit"
-          className="w-full bg-gold px-8 py-[14px] font-sans text-[10px] font-bold uppercase text-page transition-colors hover:bg-gold-light sm:w-auto"
-          style={{ letterSpacing: "0.14em" }}
-        >
+        <button type="submit" className={`aj-button ${styles.submit}`}>
           Send Enquiry
         </button>
       )}
@@ -336,29 +254,23 @@ export function ContactForm() {
   );
 }
 
-/** Shared field wrapper: label + slot + optional error message. */
+/** Shared field wrapper: label + slot; the error message is rendered by the caller inside the slot. */
 function Field({
   id,
   label,
-  error,
   required,
   children,
 }: {
   id: string;
   label: string;
-  error?: string;
   required?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="mb-2 block font-sans text-[8.5px] font-bold uppercase text-gold"
-        style={{ letterSpacing: "0.2em" }}
-      >
+      <label htmlFor={id}>
         {label}
-        {required && <span className="sr-only"> (required)</span>}
+        {required && <span className="aj-visually-hidden"> (required)</span>}
       </label>
       {children}
     </div>

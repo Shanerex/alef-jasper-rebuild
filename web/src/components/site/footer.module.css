@@ -1,0 +1,56 @@
+/* Footer columns: 3 on desktop, 2 on tablet, 1 on a phone, like the card grids. */
+:global(.aj) .grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--aj-gap);
+}
+
+@media (max-width: 63.99rem) {
+  :global(.aj) .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.99rem) {
+  :global(.aj) .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:global(.aj) .grid > * {
+  min-width: 0;
+}
+
+:global(.aj) .links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:global(.aj) .links a,
+:global(.aj) .phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+:global(.aj) .names {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+:global(.aj) .names p {
+  color: var(--heading);
+  font-family: var(--aj-display);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+/* The base stylesheet limits every paragraph to 65ch; the divider and copyright line use the full width. */
+:global(.aj) .small {
+  max-inline-size: none;
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--rule);
+}

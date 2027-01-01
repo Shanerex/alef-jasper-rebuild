@@ -11,7 +11,7 @@ Live progress is in each `specs/<id>/state.md` (or `/rx:status --all`). If this 
 | Order | Id | Feature | Depends on | Lane | Status |
 |---|---|---|---|---|---|
 | 1 | [ALEF-015](#alef-015-cms-foundation) | CMS foundation | - | full | done |
-| 2 | [ALEF-016](#alef-016-public-site) | Public site | 015 | full | intake |
+| 2 | [ALEF-016](#alef-016-public-site) | Public site | 015 | full | done |
 | 3 | [ALEF-017](#alef-017-enquiries-and-removal-of-the-old-stack) | Enquiries, and removal of the old stack | 016 | full | not started |
 | 4 | [Optional](#optional-before-the-demo) | Any of ALEF-008, ALEF-013, ALEF-014 | see that section | mixed | undecided |
 | 5 | [ALEF-018](#alef-018-demo-deploy) | Demo deploy | 017, plus any optional spec taken | full | not started |
@@ -51,6 +51,9 @@ Done, merged 2026-12-31. [Requirements](../specs/ALEF-015/requirements.md),
 
 ## ALEF-016 Public site
 
+Done 2027-01-01. [Requirements](../specs/ALEF-016/requirements.md), [plan](../specs/ALEF-016/plan.md),
+[review](../specs/ALEF-016/review.md).
+
 - **What:** the new look on every page: header with a mobile menu, footer, home, services, projects and project
   detail, a searchable register of all 144 jobs, team, and offices. All of it is read from Payload.
 - **Why:** staff can now edit content in `/admin`, but visitors do not see it. The public pages still read the old
@@ -58,8 +61,8 @@ Done, merged 2026-12-31. [Requirements](../specs/ALEF-015/requirements.md),
 - **How:**
   - Server components read through Payload's Local API. Pages are static, and content hooks refresh the pages an edit
     affects.
-  - Styling is `web/src/styles/alef-jasper.css` plus CSS modules. New pages use no Tailwind. The stylesheet is in the
-    repo but nothing imports it yet.
+  - Styling is `web/src/styles/alef-jasper.css` plus CSS modules. Tailwind and shadcn are gone, and the old enquiry
+    form is restyled to match.
   - Client code is limited to the mobile menu and the register search.
   - Media gets image sizes, and photo metadata such as GPS is stripped on upload (015 review, S-2).
   - Register numbers are shown with their leading zeros. Unknown URLs get a styled 404 page.
@@ -86,8 +89,10 @@ Done, merged 2026-12-31. [Requirements](../specs/ALEF-015/requirements.md),
   - A failed email is recorded and retried. The plan decides what triggers a retry, because it must also work on the
     ALEF-018 host.
   - Removal comes last, after the new form passes its tests.
-  - Clean-up in the same spec: leftover Tailwind and shadcn code, the compose fallback secret and open port (015
-    review, S-5), the outdated `README.md`, and lines in `docs/TODO.md` about the old stack.
+  - Clean-up in the same spec: the outdated parts of `README.md` and lines in `docs/TODO.md` about the old stack.
+    (ALEF-016 already removed the Tailwind and shadcn code and the `web` container, which settles the compose fallback
+    secret and open port, 015 review S-5.)
+  - Remove the `/legacy-api/leads` rewrite, and take the visitor's address from a trusted hop (016 review, S-1).
 - **Done when:**
   - Tests cover validation, honeypot, rate limit, save before email, email failure and retry, and staff-only access.
   - The confirmation email never repeats what the visitor typed.
@@ -107,6 +112,7 @@ Done, merged 2026-12-31. [Requirements](../specs/ALEF-015/requirements.md),
     review, S-6).
   - Set `serverURL`, `csrf` and secure cookies (S-4), require 12-character passwords (S-1), and go through the
     dependency audit (S-8).
+  - Decide how to limit the 404 pages saved for unknown project addresses (016 review, S-5).
   - Put a simple password page in front of the public site, built in the app with the password in an env var. Vercel's
     own password protection is not on the free plan. The gate must also cover photos and other direct URLs, limit
     password guesses, and be easy to switch off at launch. `/admin` keeps its own login.

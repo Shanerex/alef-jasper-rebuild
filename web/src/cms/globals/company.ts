@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshGlobalHooks } from "../refresh";
 
 /**
  * Company facts (label and value pairs) and the company history. History is
@@ -8,6 +9,7 @@ import { isStaff } from "../access";
  */
 export const Company: GlobalConfig = {
   slug: "company",
+  hooks: refreshGlobalHooks,
   access: { read: isStaff, update: isStaff },
   fields: [
     {
