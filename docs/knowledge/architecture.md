@@ -15,7 +15,7 @@ What it is NOT: an e-commerce site, a client portal, a CAD viewer or a quoting e
 - **web**: Next.js (App Router). `src/app/(site)/` holds public pages; `src/app/(payload)/` holds the admin and Payload's API. Each group has its own root layout.
 - **postgres**: all content, staff users and enquiries. Neon when deployed, Docker locally.
 - **media storage**: Vercel Blob when deployed, local disk in development.
-- **email**: Resend. Enquiry notices, visitor confirmations, staff password resets.
+- **email**: Resend. Enquiry notices, visitor confirmations, staff password resets. Failed enquiry emails are retried by a sweep: on each new enquiry, and every 15 minutes from the host's scheduler (set up in ALEF-018).
 
 ## Constraints (do not violate)
 
@@ -45,22 +45,17 @@ team             { name, title, office, department?, photo, order, active }
 offices          { name, company, role, address, phones[], email?, contact?, mapUrl, order }
 services         { title, description, order }
 media            { file, alt, credit?, isRendering }
-enquiries        { name, company, email, phone, project, scope, submissionDate, message, status, emailStatus, ipHash }
+enquiries        { name, email, message, phone?, company?, projectType?, status, notes?, ipHash,
+                   notice*, confirmation* }                        // * = State, Attempts, NextAttemptAt, Error
 users            { email, password hash }                                  // staff, single role
 globals:
   homepage       { heroHeading, heroText, heroImage?, featuredProjects[] }
   company        { facts[], history }
   clients        { names[] }
-  site settings  { recipients[], phone, footerText }
+  site settings  { recipients[], phone, footerText }                       // recipients not used: notices go to ENQUIRY_TO
 ```
 
 `projects` and `register-entries` are separate because one profile can cover several entries.
-
-## Transition
-
-`api/`, Redis, Qdrant and Ollama are the retired stack. They keep serving the old pages until ALEF-016 replaces those pages and ALEF-017 replaces the enquiry form and deletes them. Order: ALEF-015 CMS foundation, ALEF-016 public site, ALEF-017 enquiries and removal, ALEF-018 demo deploy.
-
-Until ALEF-017, the Postgres server holds two databases: `alef` (Spring) and `alef_cms` (Payload). ALEF-017 drops `alef`.
 
 ## Open questions
 

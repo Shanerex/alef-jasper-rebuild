@@ -10,7 +10,6 @@ Not: e-commerce, a client portal, a CAD viewer or a quoting engine. No AI featur
 - One app in `web/`: Next.js 16 + TypeScript + Payload CMS 3 (admin at `/admin`), Node 24
 - Postgres (Payload migrations). Media on Vercel Blob when deployed, local disk in development. Email through Resend.
 - Styling: `alef-jasper.css` plus CSS modules. No Tailwind.
-- Transition: `api/` (Spring Boot), Redis, Qdrant and Ollama are frozen and are deleted in ALEF-017. Do not extend them.
 
 ## Run and test
 - Node 24 first on `PATH` for every `web/` command (macOS: `export PATH=/opt/homebrew/opt/node@24/bin:$PATH`).
@@ -25,7 +24,7 @@ Not: e-commerce, a client portal, a CAD viewer or a quoting engine. No AI featur
 - Structural change: `docs/knowledge/architecture.md` (human-only; propose changes in `specs/<id>/plan.md`).
 - Any UI work: `docs/knowledge/DESIGN_SYSTEM.md`.
 - Past decisions and pitfalls: grep `docs/knowledge/decisions/` and `learnings/` by tag or legacy id (e.g. `DEC-008`).
-  Entries tagged for Spring, Redis, Qdrant, Ollama or the old admin describe the retired backend.
+  Entries tagged for Spring, Redis, Qdrant, Ollama or the old admin describe the backend removed in ALEF-017.
 - Known gaps: `docs/TODO.md`. Legacy specs 001-014 (v2 playbook format) in `specs/0NN-*`, reference only.
 
 ## Hard invariants
