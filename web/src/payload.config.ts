@@ -3,6 +3,9 @@ import { fileURLToPath } from "node:url";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { buildConfig } from "payload";
 import sharp from "sharp";
+import { buildEmailAdapter } from "./email/adapter";
+import { Enquiries } from "./cms/collections/enquiries";
+import { retryEndpoint } from "./enquiries/retry-endpoint";
 import { Media } from "./cms/collections/media";
 import { Offices } from "./cms/collections/offices";
 import { Projects } from "./cms/collections/projects";
@@ -17,6 +20,14 @@ import { SiteSettings } from "./cms/globals/site-settings";
 
 // import.meta.dirname is not set when Next bundles this file, so derive it from the URL.
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * How long a query may wait for a free database connection before it fails. Without a limit a
+ * request waits forever when every connection is busy (S-7). Five seconds is far longer than any
+ * normal wait, and short enough that an enquiry then fails with the form's 500 message and its
+ * phone and email fallback (R-6) instead of hanging; it also fits a serverless function's limit.
+ */
+const CONNECTION_TIMEOUT_MS = 5000;
 
 /**
  * Reads a required environment variable and fails loudly when it is absent.
@@ -42,12 +53,14 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, RegisterEntries, Projects, Team, Offices, Services, Media],
+  collections: [Users, RegisterEntries, Projects, Team, Offices, Services, Media, Enquiries],
   globals: [Homepage, Company, Clients, SiteSettings],
+  email: buildEmailAdapter(),
+  endpoints: [retryEndpoint],
   graphQL: { disable: true },
   secret: required("PAYLOAD_SECRET"),
   db: postgresAdapter({
-    pool: { connectionString: required("DATABASE_URL") },
+    pool: { connectionString: required("DATABASE_URL"), connectionTimeoutMillis: CONNECTION_TIMEOUT_MS },
     push: false,
     migrationDir: path.resolve(dirname, "migrations"),
   }),

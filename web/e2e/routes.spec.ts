@@ -119,9 +119,4 @@ test.describe("reaching every route from the home page (AC-18)", () => {
     await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.locator("dialog[open] a.aj-button")).toHaveAttribute("href", "/contact");
   });
-
-  test("no page calls Spring: with nothing listening on its port every route above still answered 200", async ({ request }) => {
-    const res = await request.get("http://localhost:8080/api/leads").catch(() => null);
-    expect(res).toBeNull();
-  });
 });

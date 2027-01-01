@@ -1,33 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ContactForm } from "@/components/contact/contact-form";
+import { QuoteForm } from "@/components/contact/quote-form";
 import { PageIntro } from "@/components/site/page-intro";
 import { getSiteChrome } from "@/lib/cms";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Send ALEF and Jasper an enquiry about your project, or call us. Find our offices and contact details.",
+  description: "Request a quote from ALEF and Jasper for your project, or call us. Find our offices and contact details.",
 };
 
 /**
- * Contact page: the old enquiry form, restyled, beside the public phone number and a link to
- * the offices (which replaces the old map and office cards). The page itself is static and
- * server-rendered; only the form is a client component, and it is the one place the public site
- * still talks to Spring, through the `/legacy-api/leads` rewrite, until ALEF-017 (R-1, R-15).
+ * Contact page: the "Request a quote" form beside the public phone number and a link to the
+ * offices. The page itself is static and server-rendered; only the form is a client component,
+ * and it posts to `/contact/submit` on this site (R-1). The page never reads enquiries (R-7).
  */
 export default async function ContactPage() {
   const chrome = await getSiteChrome();
   const dial = chrome.phone?.replace(/[^\d+]/g, "");
   return (
     <>
-      <PageIntro label="Get in touch" title="Contact" lead="Send an enquiry about your project, or call us." />
+      <PageIntro label="Get in touch" title="Contact" lead="Request a quote for your project, or call us." />
       <section className="aj-container aj-section" aria-label="Enquiry">
         <div className={styles.layout}>
           <div className={styles.form}>
-            <h2>Tell us about your project</h2>
+            <h2>Request a quote</h2>
             <div style={{ marginBlockStart: "1.5rem" }}>
-              <ContactForm />
+              <QuoteForm />
             </div>
           </div>
           <aside className={styles.aside} aria-label="Other ways to reach us">

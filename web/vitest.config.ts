@@ -27,6 +27,12 @@ export default defineConfig({
       DATABASE_URL: env.databaseUrl,
       PAYLOAD_SECRET: env.secret,
       MEDIA_DIR: env.mediaDir,
+      // Tests must never send real email, whatever web/.env holds (ALEF-017 plan: Risks).
+      RESEND_API_KEY: "",
+      MAIL_FROM: "",
+      ENQUIRY_TO: "",
+      CLIENT_IP_HEADER: "",
+      CRON_SECRET: "",
     },
   },
 });

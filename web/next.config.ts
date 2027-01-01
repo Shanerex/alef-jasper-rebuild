@@ -21,14 +21,6 @@ const nextConfig: NextConfig = {
   // Inlines the small stylesheet into each page's HTML: one less round trip before the first paint.
   // Measured on the home page (mobile throttling): LCP 2.6 s with a linked stylesheet, 1.0 to 2.0 s inlined.
   experimental: { inlineCss: true },
-  /**
-   * The old enquiry form posts to `/legacy-api/leads`, and this forwards it to the Spring API. The
-   * browser cannot call Spring directly: Spring allows cross-origin requests only on `/api/admin/**`.
-   * ALEF-017 deletes the form, this rewrite and the Spring API.
-   */
-  async rewrites() {
-    return [{ source: "/legacy-api/leads", destination: `${process.env.API_BASE_URL || "http://localhost:8080"}/api/leads` }];
-  },
 };
 
 export default withPayload(nextConfig);

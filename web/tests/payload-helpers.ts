@@ -24,9 +24,9 @@ export type ApiResult = { status: number; body: any };
 export async function api(
   method: string,
   path: string,
-  options: { json?: unknown; form?: FormData; token?: string } = {},
+  options: { json?: unknown; form?: FormData; token?: string; headers?: Record<string, string> } = {},
 ): Promise<ApiResult> {
-  const headers = new Headers();
+  const headers = new Headers(options.headers);
   let body: BodyInit | undefined;
   if (options.json !== undefined) {
     headers.set("content-type", "application/json");
@@ -129,4 +129,16 @@ export async function createSampleContent(): Promise<Record<string, number>> {
     team: member.id,
     projects: project.id,
   };
+}
+
+/**
+ * Creates one enquiry row through the Local API (which skips access rules, so it is only for
+ * arranging test data; real rows come from the form route). `overrides` replaces any field.
+ */
+export async function createEnquiryRow(overrides: Record<string, unknown> = {}) {
+  const payload = await payloadInstance();
+  return payload.create({
+    collection: "enquiries",
+    data: { name: "Test Person", email: "test.person@example.invalid", message: "An invented enquiry.", ipHash: "hash-a", ...overrides } as any,
+  });
 }

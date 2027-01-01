@@ -1,5 +1,7 @@
 import pg from "pg";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { resetPasswordHTML } from "@/cms/reset-email";
+import { resetQueue } from "@/cms/reset-queue";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { api, createStaffAndLogin, payloadInstance, resetData, staffCredentials } from "./payload-helpers";
 
 const refused = [401, 403];
@@ -67,5 +69,45 @@ describe("login lockout", () => {
     const again = await api("POST", "/api/users/login", { json: staffCredentials });
     expect(again.status).toBe(200);
     expect(again.body.token).toBeTruthy();
+  });
+});
+
+describe("password reset email (AC-13)", () => {
+  it("one request sends one email through the adapter, with a full link to the reset page", async () => {
+    const payload = await payloadInstance();
+    const spy = vi.spyOn(payload.email, "sendEmail");
+    vi.stubEnv("SITE_URL", "https://staff.example.invalid/");
+    try {
+      const res = await api("POST", "/api/users/forgot-password", { json: { email: staffCredentials.email } });
+      expect(res.status).toBe(200);
+      // The reset runs after the answer (S-6, S-7), so wait for the line to empty.
+      await resetQueue.idle();
+      expect(spy).toHaveBeenCalledTimes(1);
+      const message: any = spy.mock.calls[0][0];
+      expect(message.to).toBe(staffCredentials.email);
+      expect(message.html).toMatch(/href="https:\/\/staff\.example\.invalid\/admin\/reset\/[0-9a-f]{20,}"/);
+      expect(message.html).not.toContain("//admin");
+    } finally {
+      vi.unstubAllEnvs();
+      spy.mockRestore();
+    }
+  });
+
+  it("the link uses http://localhost:3000 when SITE_URL is unset or empty", () => {
+    expect(resetPasswordHTML({ token: "abc" }, {})).toContain('href="http://localhost:3000/admin/reset/abc"');
+    expect(resetPasswordHTML({ token: "abc" }, { SITE_URL: "" })).toContain('href="http://localhost:3000/admin/reset/abc"');
+  });
+
+  it("an address that is not a staff account gets no email, and the same answer", async () => {
+    const payload = await payloadInstance();
+    const spy = vi.spyOn(payload.email, "sendEmail");
+    try {
+      const res = await api("POST", "/api/users/forgot-password", { json: { email: "nobody@example.invalid" } });
+      expect(res.status).toBe(200);
+      await resetQueue.idle();
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

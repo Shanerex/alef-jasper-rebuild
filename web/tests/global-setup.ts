@@ -36,6 +36,7 @@ export default async function setup(): Promise<void> {
   process.env.DATABASE_URL = databaseUrl;
   process.env.PAYLOAD_SECRET = secret;
   process.env.MEDIA_DIR = mediaDir;
+  process.env.RESEND_API_KEY = ""; // never send real email from a test run
   // Payload loads migration files with a plain dynamic import. Registering tsx lets Node read
   // the generated .ts files the same way the `payload migrate` command does.
   const { register } = await import("tsx/esm/api");
