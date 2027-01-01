@@ -1,0 +1,38 @@
+/* Contact: the form beside the phone and office link from 64rem; stacked below. */
+:global(.aj) .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--aj-gap) * 1.5);
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  :global(.aj) .form {
+    grid-column: span 7;
+  }
+  :global(.aj) .aside {
+    grid-column: 9 / span 4;
+  }
+}
+
+:global(.aj) .layout > * {
+  min-width: 0;
+}
+
+:global(.aj) .aside {
+  align-self: start;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--aj-radius);
+  display: grid;
+  gap: 0.75rem;
+}
+
+:global(.aj) .aside a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}

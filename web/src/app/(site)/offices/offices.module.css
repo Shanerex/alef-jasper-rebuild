@@ -1,0 +1,44 @@
+/* Office cards: a bordered box with the company, address, phones, email and map link. */
+:global(.aj) .card {
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--aj-radius);
+  background: var(--aj-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+:global(.aj) .card h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.85vw, 2rem);
+  line-height: 1.2;
+}
+
+:global(.aj) .company {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+:global(.aj) .address {
+  white-space: pre-line;
+}
+
+:global(.aj) .contactList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+:global(.aj) .contactList a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+}
+
+:global(.aj) .map {
+  margin-block-start: auto;
+  align-self: flex-start;
+}

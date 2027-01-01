@@ -1,0 +1,55 @@
+/*
+  A project card: photo, name and facts. The name's link covers the whole card, so the card is one big target.
+  The card spans three rows of the card grid and shares them (subgrid): photo with its credit, name, facts.
+  So the names of cards in one row start at the same height, whether or not a card has a credit or
+  rendering line, and the credit stays directly under its photo. The card's own row gap is 0 so the
+  name sits close to the photo; a card alone in its row (phone) just takes its own height.
+*/
+:global(.aj) .card {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-row: span 3;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+:global(.aj) .card > figure {
+  grid-row: 1;
+}
+
+:global(.aj) .card > .title {
+  grid-row: 2;
+}
+
+:global(.aj) .card > .meta {
+  grid-row: 3;
+}
+
+:global(.aj) .title {
+  margin-block-start: 0.75rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.25;
+}
+
+:global(.aj) .title a {
+  color: var(--heading);
+  text-decoration: none;
+}
+
+:global(.aj) .title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+:global(.aj) .title a:hover {
+  text-decoration: underline;
+}
+
+:global(.aj) .meta {
+  margin-block-start: 0.25rem;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}

@@ -1,5 +1,6 @@
 import type { GlobalConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshGlobalHooks } from "../refresh";
 
 /**
  * Site-wide settings: who receives enquiry emails (used by ALEF-017), the
@@ -7,6 +8,7 @@ import { isStaff } from "../access";
  */
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
+  hooks: refreshGlobalHooks,
   access: { read: isStaff, update: isStaff },
   fields: [
     {

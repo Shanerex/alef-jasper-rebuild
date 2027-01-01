@@ -1,0 +1,72 @@
+/*
+  The old enquiry form, restyled with the site stylesheet (ALEF-016). Fields, checks and messages
+  are unchanged; ALEF-017 replaces the whole form. The base stylesheet styles the inputs, labels and
+  buttons; this file adds the layout, the error look and the honeypot. Selectors carry :global(.aj).
+*/
+:global(.aj) .form {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+}
+
+:global(.aj) .form > * {
+  min-width: 0;
+}
+
+:global(.aj) .form textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+:global(.aj) .banner {
+  padding: 0.75rem 1rem;
+  border-inline-start: 4px solid var(--aj-brass);
+  background: var(--aj-ivory);
+  color: var(--heading);
+}
+
+:global(.aj) .fieldError {
+  margin-block-start: 0.375rem;
+  color: var(--aj-brass);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+:global(.aj) .invalid {
+  border-inline-start: 4px solid var(--aj-brass);
+}
+
+/* The honeypot sits far off screen and is hidden from assistive technology; real visitors never reach it. */
+:global(.aj) .honeypot {
+  position: absolute;
+  left: -9999px;
+}
+
+:global(.aj) .submit {
+  justify-self: start;
+}
+
+@media (max-width: 47.99rem) {
+  :global(.aj) .submit {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+
+:global(.aj) .success {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  max-width: 40rem;
+}
+
+:global(.aj) .success button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 2.75rem;
+  color: var(--link);
+  font: 600 0.9375rem/1.4 var(--aj-sans);
+  text-decoration: underline;
+  cursor: pointer;
+}

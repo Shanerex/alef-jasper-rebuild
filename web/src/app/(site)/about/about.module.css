@@ -1,0 +1,72 @@
+/* About: history beside the facts from 64rem, stacked below; clients in as many columns as fit. */
+:global(.aj) .layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--aj-gap);
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  :global(.aj) .history {
+    grid-column: span 8;
+  }
+  :global(.aj) .facts {
+    grid-column: span 4;
+  }
+}
+
+:global(.aj) .layout > * {
+  min-width: 0;
+}
+
+:global(.aj) .facts {
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--aj-radius);
+  align-self: start;
+}
+
+:global(.aj) .facts dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+}
+
+:global(.aj) .facts dt {
+  font: 700 0.75rem/1.5 var(--aj-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--label);
+}
+
+:global(.aj) .facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+:global(.aj) .clients {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  column-width: 15rem;
+  column-gap: var(--aj-gap);
+}
+
+:global(.aj) .clients li {
+  break-inside: avoid;
+  padding-block: 0.375rem;
+  border-block-end: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+
+/*
+  History is plain text: a blank line starts a paragraph and a single line break stays a line
+  break (a section's title line, then its text). `pre-line` keeps the breaks and still wraps
+  long lines and collapses runs of spaces.
+*/
+:global(.aj) .history p {
+  white-space: pre-line;
+}

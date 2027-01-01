@@ -10,7 +10,7 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | Next.js · TypeScript · Tailwind · shadcn/ui |
+| Web app and CMS | Next.js · TypeScript · Payload CMS (one app in `web/`), plain CSS with CSS modules |
 | API | Spring Boot 4 · Spring AI |
 | Worker | Same Spring codebase, `worker` profile |
 | Database | PostgreSQL 16 |
@@ -25,7 +25,7 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 ```
 .
 ├─ CLAUDE.md                          project context + invariants (read first)
-├─ docker-compose.yml                 7-service local stack
+├─ docker-compose.yml                 local Docker stack (Postgres and the old Spring stack)
 ├─ Makefile                           infra-up / up / down / logs / pull-models
 ├─ .env.example                       deploy-only secrets (no secrets needed for local demo)
 ├─ docs/
@@ -54,28 +54,31 @@ See [docs/roadmap.md](docs/roadmap.md) for the spec order and what each spec cov
 
 ## Running locally
 
-### 1 — Start infrastructure (datastores + Ollama)
-
-Works before any app code exists:
+### 1 — Start the database (all the web app needs)
 
 ```bash
-make infra-up      # db (Postgres) · qdrant · redis · ollama
-make pull-models   # pulls llama3.2 and nomic-embed-text into Ollama
+docker compose up -d db          # Postgres; add DB_PORT=5433 if another project holds 5432
 ```
 
-### 2 — Start the full stack
+Then run the web app on your machine with Node: see [web/README.md](web/README.md) (`npm run migrate`, `npm run seed`,
+`npm run dev`).
 
-Once `web/` and `api/` are scaffolded by the Dev agent:
+### 2 — The old stack (until ALEF-017 removes it)
+
+Only the old enquiry form on `/contact` still needs it:
 
 ```bash
-make up            # docker compose up --build
+docker compose up -d db redis api   # the form's backend
+make infra-up      # db (Postgres) · qdrant · redis · ollama
+make pull-models   # pulls llama3.2 and nomic-embed-text into Ollama
+make up            # docker compose up --build: db, api, worker, redis, qdrant, ollama (no web container)
 ```
 
 ### 3 — Ports
 
 | Service | Port |
 |---------|------|
-| web (Next.js) | 3000 |
+| web (Next.js + CMS), run with `npm run dev` in `web/`, not in Docker | 3000 |
 | api (Spring Boot) | 8080 |
 | db (Postgres) | 5432, or `DB_PORT` if another project holds 5432 |
 | qdrant | 6333 |

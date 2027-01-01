@@ -1,0 +1,76 @@
+/*
+  Photo figure. The base stylesheet styles `.aj img` and `.aj figcaption`, so every rule here
+  carries :global(.aj) to outrank it. `variant` decides the crop: `natural` keeps the photo's own
+  shape, `card` and `portrait` crop to one shape so a row of cards lines up, `fill` fills the
+  hero column.
+*/
+:global(.aj) .figure {
+  margin: 0;
+  min-width: 0;
+}
+
+:global(.aj) .image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--aj-radius);
+  background: var(--aj-ivory);
+}
+
+:global(.aj) .card .image {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+:global(.aj) .portrait .image {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+:global(.aj) .fill {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+:global(.aj) .fill .image {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+@media (max-width: 63.99rem) {
+  :global(.aj) .fill {
+    height: auto;
+  }
+  :global(.aj) .fill .image {
+    flex: none;
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+}
+
+:global(.aj) .caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-block-start: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+:global(.aj) .fill .caption {
+  padding: 0.5rem var(--aj-gutter) 0.75rem;
+  margin: 0;
+}
+
+:global(.aj) .rendering {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: var(--label);
+}

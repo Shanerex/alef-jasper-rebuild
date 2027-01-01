@@ -103,7 +103,8 @@ describe("seed: content", () => {
 
     const offices: any = await payload.find({ collection: "offices", sort: "order" });
     expect(offices.docs[0].phones).toEqual([expect.objectContaining({ phone: "+000 0 000 0001" })]);
-    expect(readdirSync(mediaDir)).toHaveLength(4);
+    // Four originals, plus one WebP per photo: the three sizes of a 1px fixture have the same name.
+    expect(readdirSync(mediaDir)).toHaveLength(8);
   });
 
   it("lists exactly the photos that have no credit and never invents one", async () => {

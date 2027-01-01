@@ -1,0 +1,69 @@
+/*
+  Site-wide rules that sit on top of alef-jasper.css, which is never edited (plan: Responsive layout).
+  Everything here is scoped by `body.aj`, the class the layout puts on the body.
+*/
+
+/*
+  Large screens (R-18). Below 1600px nothing changes. From 1600px the root text size grows
+  (18px at 1920px, 36px at 3840px) and the content width grows with it, so the page fills
+  about 83% of the screen and cards get bigger. Both formulas start at exactly 1600px with no
+  jump. Adding to `100%` (not to a px size) keeps the visitor's own default text size working.
+  Breakpoints stay in media queries, which ignore the root size.
+*/
+html {
+  font-size: calc(100% + max(0px, 0.625vw - 10px, 0.9375vw - 16px));
+}
+
+body.aj {
+  --aj-max: max(75rem, min(125vw - 800px, 83.3333vw));
+  /* Local fonts first, as the design guide says; the downloaded web fonts are the fallback. */
+  --aj-display: "Baskerville Old Face", var(--font-display), Baskerville, Georgia, serif;
+  --aj-sans: "Segoe UI", var(--font-sans), system-ui, Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+
+/* Long names, emails and phone numbers wrap; nothing is cut with an ellipsis. */
+body.aj :is(h1, h2, h3, p, li, td, th, dd, dt, figcaption, label, a) {
+  overflow-wrap: break-word;
+}
+
+/* Skip link: visible only when it has keyboard focus. */
+body.aj .aj-skip {
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-block-start: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--aj-navy);
+  color: var(--aj-white);
+  border-radius: var(--aj-radius);
+  transform: translateY(-200%);
+}
+body.aj .aj-skip:focus {
+  transform: none;
+}
+
+/* Text for screen readers only (the 1px clipped kind). */
+body.aj .aj-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The page is at least as tall as the screen, so the footer sits at the bottom of short pages. */
+body.aj {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body.aj > main {
+  flex: 1 0 auto;
+}

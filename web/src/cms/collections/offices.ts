@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { isStaff } from "../access";
+import { refreshCollectionHooks } from "../refresh";
 
 /**
  * A company office. `phones` is an array because the book gives some offices
@@ -9,6 +10,7 @@ import { isStaff } from "../access";
 export const Offices: CollectionConfig = {
   slug: "offices",
   admin: { useAsTitle: "name", defaultColumns: ["name", "company", "role"] },
+  hooks: refreshCollectionHooks,
   defaultSort: "order",
   access: { read: isStaff, create: isStaff, update: isStaff, delete: isStaff },
   fields: [

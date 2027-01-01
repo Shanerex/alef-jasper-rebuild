@@ -1,0 +1,22 @@
+/* Team cards: portrait on white, then name, job title, department and office. */
+:global(.aj) .card {
+  min-width: 0;
+}
+
+:global(.aj) .card h2 {
+  margin-block-start: 0.75rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  line-height: 1.25;
+}
+
+:global(.aj) .role {
+  margin-block-start: 0.25rem;
+  color: var(--heading);
+  font-weight: 600;
+}
+
+:global(.aj) .meta {
+  margin-block-start: 0.125rem;
+  color: var(--secondary);
+  font-size: 0.9375rem;
+}

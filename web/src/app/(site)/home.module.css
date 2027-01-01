@@ -1,0 +1,21 @@
+/* Home page. Selectors carry :global(.aj) to outrank the base stylesheet. */
+:global(.aj) :global(.aj-hero).solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:global(.aj) .heroCopy h1 {
+  text-wrap: balance;
+}
+
+:global(.aj) .sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem var(--aj-gap);
+  margin-block-end: 2rem;
+}
+
+:global(.aj) .sectionHead > * {
+  min-width: 0;
+}

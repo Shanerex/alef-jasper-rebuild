@@ -1,0 +1,33 @@
+/*
+  Header. The base stylesheet's `.aj-header`, `.aj-brand` and `.aj-nav` do the layout; this file
+  only hides the inline nav below 64rem (the mobile menu takes over) and caps the logo size.
+  Selectors carry :global(.aj) so they outrank `.aj img` and `.aj a` in the base stylesheet.
+*/
+:global(.aj) .bar {
+  background: var(--aj-white);
+  border-block-end: 1px solid var(--aj-line);
+}
+
+:global(.aj) .navWrap {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .navWrap {
+    display: block;
+  }
+  :global(.aj) .menuWrap {
+    display: none;
+  }
+}
+
+/* The logos are small rasters: never larger than half their pixel height (ALEF is 219px high). */
+:global(.aj) :global(.aj-brand) img {
+  max-height: 109px;
+}
+
+:global(.aj) .brandLink {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
