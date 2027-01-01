@@ -28,8 +28,7 @@ async function waitForServer(seconds: number): Promise<void> {
 
 /**
  * Playwright global setup: resets and seeds the throwaway database with the invented dataset,
- * builds the site, and starts it on port 3100 (plan: Tests). Spring is not started, so a page
- * that still calls it fails here. `E2E_SKIP_BUILD=1` reuses the last build, for quick reruns.
+ * builds the site, and starts it on port 3100 (plan: Tests). `E2E_SKIP_BUILD=1` reuses the last build, for quick reruns.
  * Gotcha: the database is shared with vitest, so never run both at once. The returned function
  * stops only the server this setup started, never anything else on the machine.
  */
@@ -44,6 +43,12 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     MEDIA_DIR: s.mediaDir,
     NEXT_DIST_DIR: s.distDir,
     NEXT_TELEMETRY_DISABLED: "1",
+    // The e2e run must never send real email or depend on the developer's .env (ALEF-017 plan: Risks).
+    RESEND_API_KEY: "",
+    MAIL_FROM: "",
+    ENQUIRY_TO: "",
+    CLIENT_IP_HEADER: "",
+    CRON_SECRET: "e2e-cron-secret",
   };
   const bin = (name: string) => path.join(s.webDir, "node_modules", ".bin", name);
 

@@ -99,7 +99,7 @@ async function discoverRoutes(): Promise<{ routes: string[]; projectCount: numbe
     const html = await (await fetch(`${BASE}${route}`)).text();
     for (const match of html.matchAll(/href="(\/[^"#?]*)"/g)) {
       const link = match[1];
-      if (!/^\/(admin|api|brand|legacy-api|_next)/.test(link) && !link.startsWith("//") && !seen.has(link)) queue.push(link);
+      if (!/^\/(admin|api|brand|_next)/.test(link) && !link.startsWith("//") && !seen.has(link)) queue.push(link);
     }
   }
   const all = [...seen].sort();

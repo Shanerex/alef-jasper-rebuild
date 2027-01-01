@@ -74,6 +74,7 @@ export interface Config {
     offices: Office;
     services: Service;
     media: Media;
+    enquiries: Enquiry;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +89,7 @@ export interface Config {
     offices: OfficesSelect<false> | OfficesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -293,6 +295,32 @@ export interface Service {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries".
+ */
+export interface Enquiry {
+  id: number;
+  name: string;
+  email: string;
+  message: string;
+  phone?: string | null;
+  company?: string | null;
+  projectType?: string | null;
+  status: 'new' | 'handled';
+  notes?: string | null;
+  ipHash?: string | null;
+  noticeState: 'pending' | 'sending' | 'sent' | 'failed' | 'logged';
+  noticeAttempts: number;
+  noticeNextAttemptAt?: string | null;
+  noticeError?: string | null;
+  confirmationState: 'pending' | 'sending' | 'sent' | 'failed' | 'logged';
+  confirmationAttempts: number;
+  confirmationNextAttemptAt?: string | null;
+  confirmationError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -342,6 +370,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'enquiries';
+        value: number | Enquiry;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -540,6 +572,31 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiries_select".
+ */
+export interface EnquiriesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  message?: T;
+  phone?: T;
+  company?: T;
+  projectType?: T;
+  status?: T;
+  notes?: T;
+  ipHash?: T;
+  noticeState?: T;
+  noticeAttempts?: T;
+  noticeNextAttemptAt?: T;
+  noticeError?: T;
+  confirmationState?: T;
+  confirmationAttempts?: T;
+  confirmationNextAttemptAt?: T;
+  confirmationError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -629,6 +686,9 @@ export interface Client {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Not used. Enquiry notice emails go to the address in the ENQUIRY_TO setting on the server, not to this list.
+   */
   recipients?:
     | {
         email: string;

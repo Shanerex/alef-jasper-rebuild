@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -29,7 +29,7 @@ const publicFiles = [
 ];
 
 describe("source scan: what the public site may and may not contain", () => {
-  it("AC-1: no public page imports the old API client, and none names the Spring address", () => {
+  it("no public page imports the old API client, and none names the Spring address", () => {
     const pages = files("src/app/(site)", [".ts", ".tsx"]);
     expect(pages.length).toBeGreaterThan(10);
     for (const file of pages) {
@@ -38,10 +38,10 @@ describe("source scan: what the public site may and may not contain", () => {
     }
   });
 
-  it("AC-15: only the mobile menu, the register search and the contact form are client code", () => {
+  it("AC-15: only the mobile menu, the register search and the quote form are client code", () => {
     const clients = sourceFiles.filter((f) => /^\s*["']use client["']/m.test(read(f))).sort();
     expect(clients).toEqual([
-      "src/components/contact/contact-form.tsx",
+      "src/components/contact/quote-form.tsx",
       "src/components/site/mobile-menu.tsx",
       "src/components/site/register-search.tsx",
     ]);
@@ -62,7 +62,7 @@ describe("source scan: what the public site may and may not contain", () => {
     }
   });
 
-  it("AC-16: no public page, component or read names the enquiries or users collection", () => {
+  it("ALEF-017 AC-9 (016 AC-16): no public page, component or read names the enquiries or users collection", () => {
     for (const file of publicFiles) {
       expect(read(file), file).not.toMatch(/["'`]enquiries["'`]|["'`]users["'`]/);
     }
@@ -71,7 +71,7 @@ describe("source scan: what the public site may and may not contain", () => {
   it("no old page component, placeholder image or old API client is left", () => {
     expect(files("src/components", [".tsx"]).sort()).toEqual(
       [
-        "src/components/contact/contact-form.tsx",
+        "src/components/contact/quote-form.tsx",
         "src/components/site/footer.tsx",
         "src/components/site/header.tsx",
         "src/components/site/mobile-menu.tsx",
@@ -82,8 +82,10 @@ describe("source scan: what the public site may and may not contain", () => {
         "src/components/site/register-search.tsx",
       ].sort(),
     );
-    expect(files("src/lib/api", [".ts"])).toEqual(["src/lib/api/leads.ts"]);
-    expect(files("src/lib/types", [".ts"])).toEqual(["src/lib/types/lead.ts"]);
+    // The old Spring client and its types are gone (ALEF-017), and so is the rewrite that reached Spring.
+    expect(existsSync(path.join(webDir, "src/lib/api"))).toBe(false);
+    expect(existsSync(path.join(webDir, "src/lib/types"))).toBe(false);
+    expect(read("next.config.ts")).not.toMatch(/legacy-api|API_BASE_URL|localhost:8080|rewrites/);
     expect(files("public", [".png", ".jpg", ".jpeg", ".webp", ".svg"]).filter((f) => f.startsWith("public/img"))).toEqual([]);
   });
 });

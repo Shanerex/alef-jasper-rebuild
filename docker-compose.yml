@@ -1,90 +1,20 @@
-# Local-first stack for the ALEF rebuild. Zero cost, no external accounts.
-# The web app (Next.js + Payload CMS) is NOT a service here: it runs on the host with Node
-# (`cd web && npm run dev`, see web/README.md); Docker runs only Postgres (`db`), plus the
-# retired Spring stack (api, worker, redis, qdrant, ollama), which ALEF-017 deletes.
-#   docker compose up -d db                       (everything the web app needs)
-#   docker compose up -d db redis api             (also the old enquiry form's backend)
-#   docker compose up -d db qdrant redis ollama   (or: make infra-up)
+# Local stack for the ALEF rebuild: Postgres only. The web app (Next.js + Payload CMS) is not a
+# service here: it runs on the host with Node (`cd web && npm run dev`, see web/README.md).
+#   docker compose up -d db
+# Host port: set DB_PORT when 5432 is taken by another project's Postgres.
 
 services:
-  api:
-    build: ./api
-    ports: ["8080:8080"]
-    environment:
-      SPRING_PROFILES_ACTIVE: api
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/alef
-      SPRING_DATASOURCE_USERNAME: alef
-      SPRING_DATASOURCE_PASSWORD: alef
-      SPRING_DATA_REDIS_HOST: redis
-      QDRANT_HOST: qdrant
-      QDRANT_PORT: "6333"
-      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
-      SPRING_AI_OLLAMA_CHAT_MODEL: llama3.2
-      SPRING_AI_OLLAMA_EMBEDDING_MODEL: nomic-embed-text
-      # Admin console (feature 012). First-boot seed only — the persisted admin_credential
-      # row is authoritative after that; changing these env vars does not affect an
-      # already-seeded credential. Dev-only default password below: "changeme123".
-      ADMIN_USERNAME: admin
-      ADMIN_PASSWORD_HASH: "$2y$10$1JbD28taAcYb9GQB5s9Lp.gJc19Z4l94VyZJXSAH79XgqWoUbeQze"
-      WEB_ORIGIN: http://localhost:3000
-      ALEF_UPLOAD_DIR: /var/alef/uploads
-    volumes:
-      - alef-uploads:/var/alef/uploads
-    depends_on:
-      db:
-        condition: service_healthy
-
-  worker:
-    build: ./api
-    environment:
-      SPRING_PROFILES_ACTIVE: worker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/alef
-      SPRING_DATASOURCE_USERNAME: alef
-      SPRING_DATASOURCE_PASSWORD: alef
-      SPRING_DATA_REDIS_HOST: redis
-      QDRANT_HOST: qdrant
-      QDRANT_PORT: "6333"
-      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
-      SPRING_AI_OLLAMA_EMBEDDING_MODEL: nomic-embed-text
-    depends_on:
-      db:
-        condition: service_healthy
-
-  # Renamed from `postgres` in ALEF-015. The alias keeps Spring's JDBC host name working.
-  # Host port: set DB_PORT when 5432 is taken by another project's Postgres.
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: alef
+      POSTGRES_DB: alef_cms
       POSTGRES_USER: alef
       POSTGRES_PASSWORD: alef
     ports: ["${DB_PORT:-5432}:5432"]
-    networks:
-      default:
-        aliases: [postgres]
     volumes:
       - ./infra/pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U alef -d alef"]
+      test: ["CMD-SHELL", "pg_isready -U alef -d alef_cms"]
       interval: 2s
       timeout: 3s
       retries: 10
-
-  qdrant:
-    image: qdrant/qdrant   # pin a version tag before any real use
-    ports: ["6333:6333"]
-    volumes:
-      - ./infra/qdrant_storage:/qdrant/storage
-
-  redis:
-    image: redis:7-alpine
-    ports: ["6379:6379"]
-
-  ollama:
-    image: ollama/ollama
-    ports: ["11434:11434"]
-    volumes:
-      - ./infra/ollama_models:/root/.ollama
-
-volumes:
-  alef-uploads:

@@ -16,3 +16,10 @@ export const isStaff = ({ req }: { req: PayloadRequest }): boolean => Boolean(re
  * anything that writes or for `users`.
  */
 export const anyone = (): boolean => true;
+
+/**
+ * Allows nobody over HTTP. Used for creating `enquiries` (rows come only from the public form
+ * route, through the Local API) and for fields staff may never change or see. Gotcha: the Local
+ * API skips access rules by default, so our own code can still write these fields.
+ */
+export const nobody = (): boolean => false;

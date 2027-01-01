@@ -1,6 +1,6 @@
 # ALEF Rebuild
 
-Spec-driven rebuild of the **ALEF Architectural & Cadding Services** site — a GCC rebar detailing and structural drafting consultancy. Modern lead-generating site with an AI RFQ concierge. Runs entirely locally at zero cost via Docker Compose.
+Spec-driven rebuild of the **ALEF Architectural & Cadding Services** site — a GCC rebar detailing and structural drafting consultancy. Visitors see the work and request a quote; ALEF staff edit the content themselves in `/admin`. Runs entirely locally at zero cost: Docker Postgres and Node.
 
 Built with the **rx** spec-driven workflow for Claude Code: human gates on requirements, plan and result; agents draft, build and review in between.
 
@@ -11,12 +11,8 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 | Layer | Technology |
 |-------|-----------|
 | Web app and CMS | Next.js · TypeScript · Payload CMS (one app in `web/`), plain CSS with CSS modules |
-| API | Spring Boot 4 · Spring AI |
-| Worker | Same Spring codebase, `worker` profile |
-| Database | PostgreSQL 16 |
-| Vector store | Qdrant |
-| Cache / streams | Redis 7 |
-| Local LLM | Ollama (`llama3.2` + `nomic-embed-text`) |
+| Database | PostgreSQL 16 (Docker) |
+| Email | Resend (logged locally when no key is set) |
 
 ---
 
@@ -25,9 +21,9 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 ```
 .
 ├─ CLAUDE.md                          project context + invariants (read first)
-├─ docker-compose.yml                 local Docker stack (Postgres and the old Spring stack)
-├─ Makefile                           infra-up / up / down / logs / pull-models
-├─ .env.example                       deploy-only secrets (no secrets needed for local demo)
+├─ docker-compose.yml                 local Docker stack: Postgres only
+├─ Makefile                           db / down / logs
+├─ .env.example                       every environment variable, with notes
 ├─ docs/
 │   ├─ TODO.md                        known gaps (not bugs)
 │   └─ knowledge/
@@ -41,7 +37,7 @@ Built with the **rx** spec-driven workflow for Claude Code: human gates on requi
 ├─ specs/
 │   ├─ ALEF-NNN/                      rx features: state · requirements · plan · tasks · review
 │   └─ NNN-feature/                   legacy (001–014, v2 playbook format, read-only)
-└─ web/   api/   infra/               scaffolded by the Dev role per feature
+└─ web/   infra/                      the app; infra/pgdata is the local database (ignored)
 ```
 
 ---
@@ -54,49 +50,42 @@ See [docs/roadmap.md](docs/roadmap.md) for the spec order and what each spec cov
 
 ## Running locally
 
-### 1 — Start the database (all the web app needs)
+Only Docker (for Postgres) and Node 24 are needed.
 
 ```bash
 docker compose up -d db          # Postgres; add DB_PORT=5433 if another project holds 5432
+cd web
+cp ../.env.example .env          # then edit it: see web/README.md
+npm ci
+npm run migrate                  # creates the tables
+npm run seed                     # staff user, then content if docs/content/ is present
+npm run dev                      # site and /admin on http://localhost:3000
 ```
 
-Then run the web app on your machine with Node: see [web/README.md](web/README.md) (`npm run migrate`, `npm run seed`,
-`npm run dev`).
+Full steps, the port rule, content and the test commands: [web/README.md](web/README.md).
 
-### 2 — The old stack (until ALEF-017 removes it)
-
-Only the old enquiry form on `/contact` still needs it:
-
-```bash
-docker compose up -d db redis api   # the form's backend
-make infra-up      # db (Postgres) · qdrant · redis · ollama
-make pull-models   # pulls llama3.2 and nomic-embed-text into Ollama
-make up            # docker compose up --build: db, api, worker, redis, qdrant, ollama (no web container)
-```
-
-### 3 — Ports
+### Ports
 
 | Service | Port |
 |---------|------|
 | web (Next.js + CMS), run with `npm run dev` in `web/`, not in Docker | 3000 |
-| api (Spring Boot) | 8080 |
 | db (Postgres) | 5432, or `DB_PORT` if another project holds 5432 |
-| qdrant | 6333 |
-| redis | 6379 |
-| ollama | 11434 |
 
 ---
 
 ## Environment variables
 
-No secrets are needed for the local demo. These apply only at the deploy rung:
+The local demo needs only the database and `PAYLOAD_SECRET`. Email and host settings apply when deployed:
 
 | Variable | Purpose |
 |----------|---------|
-| `ANTHROPIC_API_KEY` / `GROQ_API_KEY` / `GEMINI_API_KEY` | LLM provider swap (pick one) |
-| `RESEND_API_KEY` | Lead notification email via the worker |
+| `RESEND_API_KEY` | Sends enquiry and password-reset emails. Unset: they are only logged |
+| `MAIL_FROM`, `ENQUIRY_TO` | Sender and the inbox for new-enquiry notices. Required when the key is set |
+| `SITE_URL` | Host used in staff password-reset links (default `http://localhost:3000`) |
+| `CLIENT_IP_HEADER` | The one header the host sets to the visitor's address, for the enquiry rate limit |
+| `CRON_SECRET` | Protects `GET /api/enquiry-emails/retry`, which retries failed emails |
 
-Copy `.env.example` and fill in only what you need.
+`.env.example` lists every variable with notes. Copy it to `web/.env` and fill in only what you need.
 
 ---
 
