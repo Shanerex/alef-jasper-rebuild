@@ -1,21 +1,31 @@
-/* Home page. Selectors carry :global(.aj) to outrank the base stylesheet. */
-:global(.aj) :global(.aj-hero).solo {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-:global(.aj) .heroCopy h1 {
+/*
+  Home page parts below the project index: the statement with live counts, and the services
+  list. Selectors carry :global(.aj) to outrank the base stylesheet.
+*/
+:global(.aj) .statement {
+  color: var(--aj-ink);
+  font: 400 var(--t-section) var(--aj-display);
+  max-inline-size: min(100%, 60rem);
   text-wrap: balance;
 }
 
-:global(.aj) .sectionHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem var(--aj-gap);
-  margin-block-end: 2rem;
+:global(.aj) .statement a {
+  color: inherit;
+  text-decoration-color: var(--aj-gold);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
 }
 
-:global(.aj) .sectionHead > * {
-  min-width: 0;
+:global(.aj) .services h3 {
+  font: 400 var(--t-sub) var(--aj-display);
+}
+
+:global(.aj) .services h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:global(.aj) .services h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--aj-gold);
 }

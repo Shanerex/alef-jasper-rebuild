@@ -1,18 +1,34 @@
-/* Service cards: a bordered box, the title at card-heading size. */
-:global(.aj) .card {
-  height: 100%;
-  padding: 1.5rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--aj-radius);
-  background: var(--aj-white);
+/*
+  A service as a ruled row (the rule and spacing come from `.aj-rows` in site.css): the title on
+  5 of 12 columns and the text on 6 from 64rem, stacked below. Selectors carry :global(.aj) to
+  outrank the base stylesheet.
+*/
+:global(.aj) .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-8) var(--aj-gap);
 }
 
-:global(.aj) .card h2 {
-  font-size: clamp(1.5rem, 1.3rem + 0.85vw, 2rem);
-  line-height: 1.2;
+:global(.aj) .row > * {
+  min-width: 0;
 }
 
-:global(.aj) .card p {
-  margin-block-start: 0.75rem;
+:global(.aj) .row h2 {
+  font: 400 var(--t-sub) var(--aj-display);
+}
+
+:global(.aj) .row p {
   white-space: pre-line;
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  :global(.aj) .row > h2 {
+    grid-column: span 5;
+  }
+  :global(.aj) .row > p {
+    grid-column: 7 / -1;
+  }
 }

@@ -1,15 +1,30 @@
 import type { Photo } from "./cms";
 
 /**
- * `sizes` values for the three places a photo appears (plan: Responsive layout). They tell the
+ * `sizes` values for the places a photo appears (ALEF-016 plan: Responsive layout, ALEF-019 plan: Components). They tell the
  * browser how wide the image will be at each breakpoint so it picks the smallest file that
  * is sharp: a card is 509px wide at 1920 and 1018px at 3840, within the originals.
  * The breakpoints are in rem, so they move with the text size like the layout does.
  */
 export const SIZES_CARD =
   "(min-width: 100rem) 26.5vw, (min-width: 82rem) 379px, (min-width: 64rem) 30vw, (min-width: 48rem) 45vw, calc(100vw - 2.5rem)";
-export const SIZES_HERO = "(min-width: 64rem) 54vw, 100vw";
-export const SIZES_DETAIL = "(min-width: 100rem) 55vw, (min-width: 82rem) 790px, (min-width: 64rem) 61vw, 92vw";
+/** The full-bleed hero on the home page: the photo is as wide as the screen at every size. */
+export const SIZES_HERO = "100vw";
+/**
+ * The project hero: as wide as the screen. On a phone the photo is taller than wide, so 150vw would
+ * be sharper, but that made the browser fetch the 1280px file (151 KB for the first project) and
+ * missed the 2.5 s LCP budget (2.6 to 3.0 s); at 100vw it fetches the 768px file (71 KB). This is
+ * the third cut of the R-16 order ("phone hero photo size"), recorded in review.md.
+ */
+export const SIZES_PROJECT_HERO = "100vw";
+/** A home index photo: columns 6 to 12 of 12 (58% of the screen) beside the list from 64rem, two across on a tablet, full width on a phone. */
+export const SIZES_INDEX = "(min-width: 64rem) 58vw, (min-width: 48rem) 45vw, calc(100vw - 2rem)";
+/** A large card on /projects: 6 of 12 columns from 64rem. */
+export const SIZES_CARD_LARGE = "(min-width: 100rem) 40vw, (min-width: 82rem) 590px, (min-width: 64rem) 46vw, (min-width: 48rem) 45vw, calc(100vw - 2rem)";
+/** Half the screen: the next-project photo beside its text from 64rem. */
+export const SIZES_HALF = "(min-width: 64rem) 50vw, 100vw";
+/** A team portrait: four across from 64rem, three on a tablet, two on a phone. */
+export const SIZES_PORTRAIT = "(min-width: 100rem) 20vw, (min-width: 64rem) 23vw, (min-width: 48rem) 30vw, 45vw";
 
 export type ImageAttributes = {
   src: string;

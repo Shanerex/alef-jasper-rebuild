@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Photo as PhotoFigure } from "../src/components/site/photo";
+import { Photo as PhotoFigure, PhotoCredit } from "../src/components/site/photo";
 import type { Photo } from "../src/lib/cms";
-import { SIZES_CARD, SIZES_DETAIL, SIZES_HERO, imageAttributes } from "../src/lib/photo";
+import { SIZES_CARD, SIZES_CARD_LARGE, SIZES_HALF, SIZES_HERO, SIZES_INDEX, SIZES_PORTRAIT, SIZES_PROJECT_HERO, imageAttributes } from "../src/lib/photo";
 
 const photo = (over: Partial<Photo> = {}): Photo => ({
   alt: "A made-up tower",
@@ -21,12 +21,16 @@ const photo = (over: Partial<Photo> = {}): Photo => ({
 });
 
 describe("plan sizes values", () => {
-  it("are the three strings the plan names", () => {
+  it("are the strings the plan names", () => {
     expect(SIZES_CARD).toBe(
       "(min-width: 100rem) 26.5vw, (min-width: 82rem) 379px, (min-width: 64rem) 30vw, (min-width: 48rem) 45vw, calc(100vw - 2.5rem)",
     );
-    expect(SIZES_HERO).toBe("(min-width: 64rem) 54vw, 100vw");
-    expect(SIZES_DETAIL).toBe("(min-width: 100rem) 55vw, (min-width: 82rem) 790px, (min-width: 64rem) 61vw, 92vw");
+    expect(SIZES_HERO).toBe("100vw");
+    expect(SIZES_PROJECT_HERO).toBe("100vw");
+    expect(SIZES_INDEX).toBe("(min-width: 64rem) 58vw, (min-width: 48rem) 45vw, calc(100vw - 2rem)");
+    expect(SIZES_CARD_LARGE).toBe("(min-width: 100rem) 40vw, (min-width: 82rem) 590px, (min-width: 64rem) 46vw, (min-width: 48rem) 45vw, calc(100vw - 2rem)");
+    expect(SIZES_HALF).toBe("(min-width: 64rem) 50vw, 100vw");
+    expect(SIZES_PORTRAIT).toBe("(min-width: 100rem) 20vw, (min-width: 64rem) 23vw, (min-width: 48rem) 30vw, 45vw");
   });
 });
 
@@ -47,7 +51,7 @@ describe("imageAttributes", () => {
       height: 200,
       sizes: ["card", "large", "hero"].map((name) => ({ name: name as "card", url: "/api/media/file/s-300x200.webp", width: 300 })),
     });
-    const a = imageAttributes(small, SIZES_HERO);
+    const a = imageAttributes(small, SIZES_HALF);
     expect(a.srcSet).toBe("/api/media/file/s-300x200.webp 300w");
     expect(a.src).toBe("/api/media/file/s-300x200.webp");
   });
@@ -95,9 +99,38 @@ describe("Photo component", () => {
     expect(first).toContain('fetchPriority="high"');
     expect(first).not.toContain('loading="lazy"');
   });
+  it("puts the credit in a navy tab on the photo when asked, marked as text on a photo (ALEF-019 AC-10)", () => {
+    const html = render(photo({ credit: "Example Studio" }), { credit: "tab" });
+    expect(html).toMatch(/<figcaption[^>]*data-credit="tab"[^>]*data-on-photo=""/);
+    expect(html).toContain("Example Studio");
+  });
+  it("puts the credit below the photo by default, and shows none when another part of the page does (ALEF-019)", () => {
+    expect(render(photo({ credit: "Example Studio" }))).toMatch(/<figcaption[^>]*data-credit="below"/);
+    const none = render(photo({ credit: "Example Studio", isRendering: true }), { credit: "none" });
+    expect(none).not.toContain("figcaption");
+    expect(none).not.toContain("Example Studio");
+    expect(none).not.toContain("data-credit");
+  });
+  it("marks a rendering without uppercase styling in the markup, and a tab for an unmarked photo is absent", () => {
+    expect(render(photo({ isRendering: true }), { credit: "tab" })).toContain(">Rendering<");
+    expect(render(photo(), { credit: "tab" })).not.toContain("data-credit");
+  });
   it("queues later photos of a long list behind the first: lazy with low fetch priority", () => {
     const html = render(photo(), { lowPriority: true });
     expect(html).toContain('loading="lazy"');
     expect(html).toContain('fetchPriority="low"');
+  });
+});
+
+describe("PhotoCredit", () => {
+  const credit = (p: Photo) => renderToStaticMarkup(createElement(PhotoCredit, { photo: p }));
+  it("is a line of text with the label and the credit, marked as below the name (ALEF-019 R-8)", () => {
+    const html = credit(photo({ isRendering: true, credit: "Example Studio" }));
+    expect(html).toMatch(/^<p[^>]*data-credit="below"/);
+    expect(html).toContain("Rendering");
+    expect(html).toContain("Example Studio");
+  });
+  it("renders nothing for an unmarked, uncredited photo", () => {
+    expect(credit(photo())).toBe("");
   });
 });

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <>
-      <PageIntro label="Error 404" title="Page not found" lead="That address does not lead to a page. It may have moved, or the link may be wrong." />
+      <PageIntro title="Page not found" lead="That address does not lead to a page. It may have moved, or the link may be wrong." />
       <section className="aj-container aj-section">
         <div className="aj-actions">
           <Link className="aj-button" href="/">

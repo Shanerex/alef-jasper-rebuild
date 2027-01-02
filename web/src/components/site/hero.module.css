@@ -1,0 +1,176 @@
+/*
+  The full-bleed hero. Selectors carry :global(.aj) to outrank the base stylesheet.
+  From 48rem the photo fills the hero and the text block sits at the bottom over a navy shade
+  (82%, with a fade above and to the right). Under 48rem the photo is a band at the top that melts
+  into navy, and the text continues below it. `--screen` is the screen height, with a `vh`
+  fallback for browsers without `svh`.
+*/
+:global(.aj) .hero {
+  --screen: 100vh;
+  --photo-h: max(32vh, 16rem);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+}
+
+@supports (height: 1svh) {
+  :global(.aj) .hero {
+    --screen: 100svh;
+    --photo-h: max(32svh, 16rem);
+  }
+}
+
+:global(.aj) .hero h1 {
+  font: 400 var(--t-hero) var(--aj-display);
+  max-inline-size: 50rem;
+}
+
+:global(.aj) .hero .copy p {
+  margin-block-start: var(--s-24);
+  max-inline-size: 40rem;
+}
+
+:global(.aj) .hero .copy :global(.aj-actions) {
+  margin-block-start: var(--s-32);
+  gap: var(--s-16);
+}
+
+:global(.aj) .hero .figure {
+  overflow: hidden;
+}
+
+:global(.aj) .hero .figure img {
+  object-position: center;
+}
+
+/* The whole text block is one positioned layer above the photo. */
+:global(.aj) .copy {
+  position: relative;
+}
+
+/* No photo: the navy panel alone, as tall as its text, with no shade (A-2). */
+:global(.aj) .solo {
+  min-height: 0;
+}
+:global(.aj) .solo .copy {
+  padding-block: var(--s-64);
+}
+:global(.aj) .solo .copy::before {
+  display: none;
+}
+
+/* Phone: the photo on top melts into navy; the text continues below. */
+@media (max-width: 47.99rem) {
+  :global(.aj) .home {
+    min-height: calc(var(--screen) - var(--bar));
+    grid-template-rows: auto 1fr;
+  }
+  :global(.aj) .home:is(.solo) {
+    min-height: 0;
+    grid-template-rows: auto;
+  }
+  :global(.aj) .hero .figure {
+    position: relative;
+    height: var(--photo-h);
+  }
+  :global(.aj) .hero.project .figure {
+    height: calc(var(--screen) * 0.6);
+  }
+  :global(.aj) .hero .figure img {
+    mask-image: linear-gradient(#000 55%, rgb(0 0 0 / 0.55) 78%, transparent);
+  }
+  :global(.aj) .hero .figure figcaption {
+    inset-block-start: 0;
+    inset-block-end: auto;
+    border-radius: 0 0 var(--aj-radius) var(--aj-radius);
+  }
+  /*
+    The light starts behind the lower half of the photo (which fades out over it, so there is no
+    step), is smaller than the photo's box (0.9 of its height), and fades to plain navy partway
+    down the text. It is never above 20% behind text.
+  */
+  :global(.aj) .hero .light {
+    inset: calc(var(--photo-h) * 0.5) 0 auto 0;
+    height: calc(var(--photo-h) * 0.9);
+    mask-image: linear-gradient(rgb(0 0 0 / 0.2) 55%, transparent);
+  }
+  :global(.aj) .copy {
+    padding-block-end: var(--s-48);
+  }
+}
+
+@media (min-width: 48rem) {
+  :global(.aj) .hero {
+    min-height: calc(var(--screen) - var(--bar));
+    align-items: end;
+  }
+  :global(.aj) .project {
+    min-height: calc(var(--screen) - var(--bar) - 10rem);
+  }
+  :global(.aj) .hero .light {
+    display: none;
+  }
+  :global(.aj) .hero .figure {
+    position: absolute;
+    inset: 0;
+  }
+  :global(.aj) .hero .figure figcaption {
+    inset-inline-end: var(--pad);
+  }
+  /*
+    The shade is as tall as the text plus a fade above it. It is 82% navy under the text and the
+    mask only thins it outside the text block: above it, and to the right of where the lines end.
+  */
+  :global(.aj) .copy {
+    --fade: 12rem;
+    --text-end: min(calc(var(--pad) + 50rem), calc(100% - var(--aj-gutter) / 2));
+    padding-block: var(--fade) var(--s-64);
+  }
+  :global(.aj) .project .copy {
+    padding-block-end: var(--s-48);
+  }
+  :global(.aj) .copy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--aj-navy);
+    opacity: 0.82;
+    mask-image:
+      linear-gradient(to top, #000 calc(100% - var(--fade)), rgb(0 0 0 / 0.74) calc(100% - var(--fade) * 0.75), rgb(0 0 0 / 0.38) calc(100% - var(--fade) * 0.45), rgb(0 0 0 / 0.1) calc(100% - var(--fade) * 0.15), transparent),
+      linear-gradient(to right, #000 var(--text-end), rgb(0 0 0 / 0.1));
+    mask-composite: intersect;
+  }
+  :global(.aj) .copy > * {
+    position: relative;
+  }
+  :global(.aj) .solo .copy::before {
+    display: none;
+  }
+}
+
+/*
+  The opening sequence (about 1s, A-5): the photo settles from a slight zoom and the text block
+  rises a little. Transform only: the photo is never hidden or faded and no text ever fades. The
+  header does not move. Off under reduced motion, where the finished page shows at once.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  :global(.aj) .hero .figure img {
+    animation: settle 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  :global(.aj) .hero .copy > :global(.aj-container) {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes settle {
+  from {
+    transform: scale(1.07);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+}

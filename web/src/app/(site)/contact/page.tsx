@@ -20,23 +20,23 @@ export default async function ContactPage() {
   const dial = chrome.phone?.replace(/[^\d+]/g, "");
   return (
     <>
-      <PageIntro label="Get in touch" title="Contact" lead="Request a quote for your project, or call us." />
+      <PageIntro title="Contact" lead="Request a quote for your project, or call us." />
       <section className="aj-container aj-section" aria-label="Enquiry">
         <div className={styles.layout}>
           <div className={styles.form}>
             <h2>Request a quote</h2>
-            <div style={{ marginBlockStart: "1.5rem" }}>
+            <div className={styles.formBody}>
               <QuoteForm />
             </div>
           </div>
           <aside className={styles.aside} aria-label="Other ways to reach us">
             {chrome.phone ? (
               <>
-                <p className="aj-label">Call us</p>
+                <p className={styles.label}>Call us</p>
                 <a href={`tel:${dial}`}>{chrome.phone}</a>
               </>
             ) : null}
-            <p className="aj-label">Visit us</p>
+            <p className={styles.label}>Visit us</p>
             <Link href="/offices">See our offices and addresses</Link>
           </aside>
         </div>

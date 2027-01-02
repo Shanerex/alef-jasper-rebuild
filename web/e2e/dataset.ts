@@ -51,7 +51,8 @@ export async function writeDataset(dir: string): Promise<void> {
 
   const register = Array.from({ length: 144 }, (_, i) => ({
     number: i + 1,
-    name: i === 4 ? `Invented Project ${LONG_WORD}` : `Invented Project ${String(i + 1).padStart(3, "0")}`,
+    // Row 6 carries the mall project's own name, so that project's single entry repeats it (ALEF-019 R-10).
+    name: i === 4 ? `Invented Project ${LONG_WORD}` : i === 5 ? "Invented Mall Project" : `Invented Project ${String(i + 1).padStart(3, "0")}`,
     owner: i % 4 === 0 ? null : i === 6 ? `Invented Owner ${LONG_WORD}` : `Invented Owner ${(i % 9) + 1}`,
     contractor: i % 5 === 0 ? null : `Invented Contractor ${(i % 7) + 1}`,
   }));
@@ -64,7 +65,8 @@ export async function writeDataset(dir: string): Promise<void> {
     location: i === 3 ? `Invented Location ${LONG_WORD}` : "Inventedville, Exampleland",
     summary: i % 2 === 0 ? `A made-up summary for the ${key} project. It has a sentence or two of invented text so that the page has something to wrap.` : null,
     order: i + 1,
-    registerNumbers: [i + 1, i + 20],
+    // Most projects have two entries; the mall has one with its own name, the station one named differently (R-10, AC-8).
+    registerNumbers: key === "mall" ? [i + 1] : key === "station" ? [i + 1] : [i + 1, i + 20],
     photo: key,
   }));
 
@@ -106,7 +108,7 @@ export async function writeDataset(dir: string): Promise<void> {
         { label: "Registered name", value: `Example Company ${LONG_WORD}` },
         { label: "Projects", value: "144" },
       ],
-      history: "An invented history of the company.\n\nA second invented paragraph, long enough to run over several lines on a narrow screen, so that line length and spacing can be judged.\n\nA third invented paragraph.\n\nInvented Section Title\nShort invented text under the title.",
+      history: "An invented history of the company.\n\nA second invented paragraph, long enough to run over several lines on a narrow screen, so that line length and spacing can be judged.\n\nA third invented paragraph.\n\nInvented Section Title\nShort invented text under the title.\n\nInvented Beginning\nThe invented company opened its first invented office. (1999)\n\nInvented Growth\nA second invented office joined the first. (2008)\n\nInvented Today\nThree invented offices now share the work. (2024)",
     },
     homepage: { heroHeading: "An invented heading about rebar detailing and drawings", heroText: "Invented hero text that explains, in a sentence or two, what the company does for contractors.", heroImage: "tower", featuredProjects: ["invented-airport", "invented-tower", "invented-hall", "invented-bridge"] },
     "site-settings": { recipients: ["staff@example.invalid"], phone: "+000 0 000 0001", footerText: "Invented footer text, a sentence or two long." },

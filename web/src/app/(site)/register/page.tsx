@@ -17,7 +17,7 @@ export default async function RegisterPage() {
   const rows = await getRegister();
   return (
     <>
-      <PageIntro label="Our work" title="Project register" lead="Every job on our register, numbered. A dash means the party is not confirmed." />
+      <PageIntro title="Project register" lead="Every job on our register, numbered. A dash means the party is not confirmed." />
       <section className="aj-container aj-section" aria-label="Register">
         <RegisterSearch rows={rows} />
       </section>

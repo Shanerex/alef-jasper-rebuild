@@ -171,3 +171,72 @@ test.describe("large-screen scaling (R-18)", () => {
     sizes.large.forEach((large, i) => expect(large).toBeGreaterThan(sizes.default[i]));
   });
 });
+
+test.describe("shared parts of the landmark look (ALEF-019 R-2)", () => {
+  test("the header is sticky on a tall screen, 80px high, with an outlined quote button (R-2, AC-1)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/about");
+    const header = page.locator("header").first();
+    expect((await header.boundingBox())!.height).toBe(80);
+    await page.evaluate(() => scrollTo(0, 900));
+    expect((await header.boundingBox())!.y).toBe(0);
+    await expect(page.locator("header nav[aria-label='Main'] a", { hasText: "Request a quote" })).toHaveClass(/aj-outline/);
+  });
+
+  test("the header is not sticky on a screen shorter than 30rem (a phone in landscape)", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto("/about");
+    await page.evaluate(() => scrollTo(0, 600));
+    expect((await page.locator("header").first().boundingBox())!.y).toBeLessThan(0);
+  });
+
+  test("a page heading puts the title left and the lead right from 64rem, and stacks below (R-2)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/services");
+    const h1 = (await page.locator("h1").boundingBox())!;
+    const lead = (await page.locator(".aj-intro p").boundingBox())!;
+    expect(lead.x).toBeGreaterThan(h1.x + h1.width - 1);
+    expect(Math.abs(lead.y + lead.height - (h1.y + h1.height))).toBeLessThan(48);
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto("/services");
+    const h1t = (await page.locator("h1").boundingBox())!;
+    const leadt = (await page.locator(".aj-intro p").boundingBox())!;
+    expect(leadt.y).toBeGreaterThan(h1t.y + h1t.height - 1);
+    expect(await page.locator("main .aj-label, header .aj-label, footer .aj-label").count()).toBe(0);
+  });
+
+  test("the quote band is deep blue with one solid button to /contact, and the footer has no light", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/services");
+    const band = page.locator("main section.aj-blue");
+    await expect(band).toHaveCount(1);
+    expect(await band.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(18, 53, 72)");
+    await expect(band.locator("h2")).toHaveText("Need drawings for your next project?");
+    await expect(band.locator("a.aj-button")).toHaveAttribute("href", "/contact");
+    await expect(band.locator("a.aj-button")).not.toHaveClass(/aj-outline/);
+    await expect(page.locator("footer img")).toHaveCount(0);
+  });
+
+  test("Tab and Shift+Tab never leave the focused element under the sticky header (AC-16)", async ({ page }) => {
+    for (const [route, width, height] of [["/", 1440, 900], ["/projects", 1440, 900], ["/about", 1440, 900], ["/contact", 1440, 900], ["/team", 390, 844], ["/contact", 390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(route);
+      const total = await page.evaluate(() => document.querySelectorAll("a[href], button, input, select, textarea").length);
+      for (const key of ["Tab", "Shift+Tab"]) {
+        if (key === "Shift+Tab") await page.keyboard.press("End");
+        for (let i = 0; i < total + 3; i++) {
+          await page.keyboard.press(key);
+          const under = await page.evaluate(() => {
+            const el = document.activeElement as HTMLElement | null;
+            const bar = document.querySelector("header")!;
+            if (!el || el === document.body || bar.contains(el) || el.classList.contains("aj-skip")) return null;
+            const r = el.getBoundingClientRect();
+            const b = bar.getBoundingClientRect();
+            return r.top < b.bottom - 0.5 && r.bottom > b.top ? `${el.tagName} ${el.getAttribute("href") ?? ""} top ${Math.round(r.top)} under header bottom ${Math.round(b.bottom)}` : null;
+          });
+          expect(under, `${route} at ${width} with ${key}, stop ${i + 1}`).toBeNull();
+        }
+      }
+    }
+  });
+});

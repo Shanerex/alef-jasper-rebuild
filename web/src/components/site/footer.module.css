@@ -1,19 +1,23 @@
-/* Footer columns: 3 on desktop, 2 on tablet, 1 on a phone, like the card grids. */
+/*
+  Footer: the company names, the links in two columns, and the phone; one column on a phone, two
+  from 48rem and 5:4:3 of the width from 64rem. Selectors carry :global(.aj) to outrank the base stylesheet.
+*/
 :global(.aj) .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--aj-gap);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-32) var(--aj-gap);
+  padding-block: var(--s-64) var(--s-32);
 }
 
-@media (max-width: 63.99rem) {
+@media (min-width: 48rem) {
   :global(.aj) .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 47.99rem) {
+@media (min-width: 64rem) {
   :global(.aj) .grid {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
   }
 }
 
@@ -21,36 +25,51 @@
   min-width: 0;
 }
 
+:global(.aj) .company {
+  color: var(--heading);
+  font: 400 var(--t-company) var(--aj-display);
+}
+
+:global(.aj) .company + .company {
+  margin-block-start: var(--s-8);
+}
+
+:global(.aj) .text {
+  margin-block-start: var(--s-16);
+}
+
+/* Seven links in two columns, four down the first. Each link is 48px tall, so the list is easy to hit on a phone. */
 :global(.aj) .links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-template: repeat(4, auto) / repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  align-content: start;
 }
 
 :global(.aj) .links a,
 :global(.aj) .phone {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-height: 2.75rem;
+  min-height: 3rem;
 }
 
-:global(.aj) .names {
-  display: grid;
-  gap: 0.5rem;
-  margin-block-start: 0.75rem;
+:global(.aj) .links a {
+  color: var(--aj-mist);
+  text-decoration: none;
 }
 
-:global(.aj) .names p {
-  color: var(--heading);
-  font-family: var(--aj-display);
-  font-size: 1.25rem;
-  line-height: 1.3;
+:global(.aj) .links a:hover {
+  color: var(--aj-gold);
+  text-decoration: underline;
+}
+
+:global(.aj) .phone {
+  font: 400 var(--t-phone) var(--aj-display);
 }
 
 /* The base stylesheet limits every paragraph to 65ch; the divider and copyright line use the full width. */
-:global(.aj) .small {
+:global(.aj) .legal {
   max-inline-size: none;
-  margin-block-start: 2rem;
-  padding-block-start: 1rem;
+  padding-block: var(--s-24) var(--s-32);
   border-block-start: 1px solid var(--rule);
 }

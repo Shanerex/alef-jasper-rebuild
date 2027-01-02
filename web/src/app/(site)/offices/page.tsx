@@ -20,7 +20,7 @@ export default async function OfficesPage() {
   const offices = await getOffices();
   return (
     <>
-      <PageIntro label="Find us" title="Offices" lead="Our offices, with the address and the numbers to call." />
+      <PageIntro title="Offices" lead="Our offices, with the address and the numbers to call." />
       <section className="aj-container aj-section" aria-label="Offices">
         <div className="aj-grid" data-cards>
           {offices.map((office) => (

@@ -81,7 +81,7 @@ export function MobileMenu() {
       >
         <div className={styles.panel}>
           <div className={styles.top}>
-            <span className="aj-label">Menu</span>
+            <span className={styles.title}>Menu</span>
             <button type="button" className="aj-button aj-outline" onClick={close}>
               Close
             </button>

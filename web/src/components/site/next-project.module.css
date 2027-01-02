@@ -1,0 +1,63 @@
+/*
+  The next-project block: text, then the photo; side by side from 64rem. The name's link covers
+  the whole block. Selectors carry :global(.aj) to outrank the base stylesheet.
+*/
+:global(.aj) .next {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:global(.aj) .copy {
+  align-self: center;
+  padding: var(--s-48) var(--aj-gutter);
+}
+
+:global(.aj) .copy > * + * {
+  margin-block-start: var(--s-8);
+}
+
+:global(.aj) .label {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+:global(.aj) .copy h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:global(.aj) .copy h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+:global(.aj) .copy h2 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--aj-gold);
+}
+
+:global(.aj) .next .figure img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+:global(.aj) .next .figure figcaption {
+  inset-inline-end: var(--aj-gutter);
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .next {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :global(.aj) .copy {
+    padding-inline-start: var(--pad-vw);
+  }
+  :global(.aj) .next .figure img {
+    height: 24rem;
+    aspect-ratio: auto;
+  }
+}

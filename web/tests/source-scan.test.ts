@@ -24,8 +24,10 @@ const publicFiles = [
   ...files("src/app/(site)", [".ts", ".tsx", ".css"]),
   ...files("src/components", [".ts", ".tsx", ".css"]),
   "src/lib/cms.ts",
+  "src/lib/history.ts",
   "src/lib/photo.ts",
   "src/lib/register.ts",
+  "src/lib/statement.ts",
 ];
 
 describe("source scan: what the public site may and may not contain", () => {
@@ -74,10 +76,14 @@ describe("source scan: what the public site may and may not contain", () => {
         "src/components/contact/quote-form.tsx",
         "src/components/site/footer.tsx",
         "src/components/site/header.tsx",
+        "src/components/site/hero.tsx",
+        "src/components/site/light.tsx",
         "src/components/site/mobile-menu.tsx",
+        "src/components/site/next-project.tsx",
         "src/components/site/page-intro.tsx",
         "src/components/site/photo.tsx",
         "src/components/site/project-card.tsx",
+        "src/components/site/project-index.tsx",
         "src/components/site/quote-band.tsx",
         "src/components/site/register-search.tsx",
       ].sort(),

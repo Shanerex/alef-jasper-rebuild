@@ -10,19 +10,20 @@ export const metadata: Metadata = {
 };
 
 /**
- * Services page (R-6): every service from the CMS in staff order (`order`), as a card grid
- * that is three across on a desktop, two on a tablet and one on a phone. Reads `services`
- * through `getServices`; a title is the only h2 on each card, under the page's one h1.
+ * Services page (R-13): every service from the CMS in staff order (`order`) as a ruled row,
+ * the title on the left and the text on the right from 64rem, stacked below; no outlined boxes.
+ * Reads `services` through `getServices`, so a service staff add is a new row on the next visit;
+ * a title is the only h2 in its row, under the page's one h1.
  */
 export default async function ServicesPage() {
   const services = await getServices();
   return (
     <>
-      <PageIntro label="What we do" title="Services" lead="Detailing and drawing services for contractors, prepared to the project's own standards." />
+      <PageIntro title="Services" lead="Detailing and drawing services for contractors, prepared to the project's own standards." />
       <section className="aj-container aj-section" aria-label="Services">
-        <div className="aj-grid" data-cards>
+        <div className="aj-rows" data-rows="">
           {services.map((service) => (
-            <article key={service.title} className={styles.card}>
+            <article key={service.title} className={styles.row}>
               <h2>{service.title}</h2>
               <p>{service.description}</p>
             </article>
