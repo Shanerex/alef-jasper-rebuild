@@ -1,12 +1,16 @@
 /*
   Photo figure. The base stylesheet styles `.aj img` and `.aj figcaption`, so every rule here
   carries :global(.aj) to outrank it. `variant` decides the crop: `natural` keeps the photo's own
-  shape, `card` and `portrait` crop to one shape so a row of cards lines up, `fill` fills the
-  hero column.
+  shape, `card` and `portrait` crop to one shape so a row of cards lines up, `cover` fills whatever
+  box the page gives the figure. The credit is a navy tab on the photo (`tab`) or a line below.
 */
 :global(.aj) .figure {
   margin: 0;
   min-width: 0;
+}
+
+:global(.aj) .withTab {
+  position: relative;
 }
 
 :global(.aj) .image {
@@ -28,49 +32,45 @@
   object-position: center 25%;
 }
 
-:global(.aj) .fill {
-  display: flex;
-  flex-direction: column;
+:global(.aj) .cover {
   height: 100%;
 }
 
-:global(.aj) .fill .image {
-  flex: 1 1 auto;
-  min-height: 0;
+:global(.aj) .cover .image {
   height: 100%;
   border-radius: 0;
   object-fit: cover;
-  object-position: center 42%;
 }
 
-@media (max-width: 63.99rem) {
-  :global(.aj) .fill {
-    height: auto;
-  }
-  :global(.aj) .fill .image {
-    flex: none;
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-}
-
+/* The credit line below a photo or a card's name. */
 :global(.aj) .caption {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin-block-start: 0.5rem;
+  gap: 0 var(--s-16);
+  margin-block-start: var(--s-8);
+  color: var(--secondary);
+  font: 400 var(--t-small) var(--aj-sans);
   overflow-wrap: anywhere;
 }
 
-:global(.aj) .fill .caption {
-  padding: 0.5rem var(--aj-gutter) 0.75rem;
-  margin: 0;
+/* The credit tab: a solid navy tab on the photo's bottom edge, which a page may move (the phone hero puts it at the top). */
+:global(.aj) .tab {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: var(--s-16);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-16);
+  max-inline-size: calc(100% - 2 * var(--s-16));
+  padding: var(--s-8) var(--s-16);
+  background: var(--aj-navy);
+  color: var(--aj-mist);
+  border-radius: var(--aj-radius) var(--aj-radius) 0 0;
+  overflow-wrap: anywhere;
 }
 
+/* "Rendering" is plain text like the credit, only bolder: no uppercase label (R-2). */
 :global(.aj) .rendering {
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: 0.75rem;
-  color: var(--label);
+  font-weight: 600;
 }

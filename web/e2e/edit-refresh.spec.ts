@@ -12,8 +12,8 @@ test.describe("an edit shows on the next load (AC-2)", () => {
     try {
       await staffApi(request, "PATCH", `/api/services/${id}`, { title: "Invented Service Edited" });
       await page.goto("/services");
-      await expect(page.locator("[data-cards] h2", { hasText: "Invented Service Edited" })).toHaveCount(1);
-      await expect(page.locator("[data-cards] h2", { hasText: "Invented Service Four" })).toHaveCount(0);
+      await expect(page.locator("[data-rows] h2", { hasText: "Invented Service Edited" })).toHaveCount(1);
+      await expect(page.locator("[data-rows] h2", { hasText: "Invented Service Four" })).toHaveCount(0);
     } finally {
       await staffApi(request, "PATCH", `/api/services/${id}`, { title: "Invented Service Four" });
     }
@@ -75,7 +75,7 @@ test.describe("an edit shows on the next load (AC-2)", () => {
       await staffApi(request, "POST", "/api/globals/homepage", { heroHeading: "An edited invented heading", heroText: "Edited invented hero text." });
       await page.goto("/");
       await expect(page.locator("h1")).toHaveText("An edited invented heading");
-      await expect(page.locator(".aj-hero")).toContainText("Edited invented hero text.");
+      await expect(page.locator("[data-hero='home']")).toContainText("Edited invented hero text.");
     } finally {
       await staffApi(request, "POST", "/api/globals/homepage", { heroHeading: before.heroHeading, heroText: before.heroText });
     }

@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   FALLBACK_HOME_HEADING,
   getAbout,
+  getCounts,
   getHome,
+  getNextProject,
   getOffices,
   getProject,
   getProjectSlugs,
@@ -30,6 +32,11 @@ describe("reads on an empty CMS", () => {
     expect(await getSiteChrome()).toEqual({ phone: null, footerText: null });
     expect(await getAbout()).toEqual({ facts: [], history: null, clients: [] });
     expect(await getHome()).toEqual({ heading: FALLBACK_HOME_HEADING, text: null, image: null, featured: [] });
+  });
+
+  it("counts zero of everything and has no next project (ALEF-019 R-6, R-11)", async () => {
+    expect(await getCounts()).toEqual({ register: 0, clients: 0, offices: 0, projects: 0 });
+    expect(await getNextProject("nothing")).toBeNull();
   });
 });
 
@@ -87,6 +94,31 @@ describe("reads on invented content", () => {
     expect(detail?.summary).toBe("A made-up summary.");
     expect(detail?.entries).toEqual([{ number: 1, name: "Sample Tower" }]);
     expect(await getProject("no-such-project")).toBeNull();
+  });
+
+  it("counts register entries, clients, offices and projects, and returns no document (ALEF-019 R-6, R-18)", async () => {
+    const payload = await payloadInstance();
+    await payload.updateGlobal({ slug: "clients", data: { names: [{ name: "Example Client A" }, { name: "Example Client B" }, { name: "Example Client C" }] } });
+    await payload.create({ collection: "register-entries", data: { number: 50, name: "Counted Entry", owner: secret.owner } });
+    const counts = await getCounts();
+    expect(counts).toEqual({ register: 4, clients: 3, offices: 1, projects: 2 });
+    expect(JSON.stringify(counts)).not.toContain(secret.owner);
+  });
+
+  it("picks the next project in /projects order, wraps from the last to the first, and has none for an unknown address (ALEF-019 R-11, AC-9)", async () => {
+    // Order is `earlier-project` (-1) then `sample-tower`.
+    expect((await getNextProject("earlier-project"))?.slug).toBe("sample-tower");
+    expect((await getNextProject("sample-tower"))?.slug).toBe("earlier-project");
+    expect((await getNextProject("sample-tower"))?.photo?.alt).toBe("A made-up building");
+    expect(await getNextProject("no-such-project")).toBeNull();
+    const payload = await payloadInstance();
+    const earlier = (await payload.find({ collection: "projects", where: { slug: { equals: "earlier-project" } } })).docs[0].id;
+    await payload.delete({ collection: "projects", id: earlier });
+    expect(await getNextProject("sample-tower")).toBeNull();
+    await payload.create({
+      collection: "projects",
+      data: { slug: "earlier-project", name: "Earlier Project", sector: "Retail", location: "Testburg", order: -1, summary: "A made-up summary.", registerEntries: [ids["register-entries"]], photo: ids.media },
+    });
   });
 
   it("gives a project detail no owner or contractor, even when the entry has them (R-7)", async () => {

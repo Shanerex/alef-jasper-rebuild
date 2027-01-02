@@ -1,5 +1,20 @@
+/* The quote band: text on the left, the button on the right; stacked on a phone. */
 :global(.aj) .band {
-  display: grid;
-  gap: 1.25rem;
-  justify-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-24) var(--s-48);
+  padding-block: var(--s-48);
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .band {
+    padding-block: var(--s-64);
+  }
+}
+
+:global(.aj) .band h2 {
+  margin-block-end: var(--s-16);
+  font: 400 var(--t-quote) var(--aj-display);
 }

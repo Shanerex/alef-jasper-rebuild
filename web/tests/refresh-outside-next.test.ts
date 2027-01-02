@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { refreshPublicPages } from "../src/cms/refresh";
 import { payloadInstance, resetData } from "./payload-helpers";
 
 beforeAll(async () => {
@@ -16,6 +17,17 @@ describe("public page refresh outside Next", () => {
     await payload.delete({ collection: "services", id: doc.id });
     expect(doc.title).toBe("Saved");
     expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("sets no timer and logs nothing, so a script can exit at once (second refresh, AC-4)", async () => {
+    const payload = await payloadInstance();
+    const error = vi.spyOn(payload.logger, "error").mockImplementation(() => undefined);
+    const timer = vi.spyOn(globalThis, "setTimeout");
+    refreshPublicPages({ req: { payload } as never });
+    expect(timer).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    timer.mockRestore();
     error.mockRestore();
   });
 });

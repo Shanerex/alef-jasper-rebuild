@@ -1,0 +1,246 @@
+/*
+  The home project index. Selectors carry :global(.aj) to outrank the base stylesheet.
+
+  Default (every phone and tablet, every device without hover, and browsers without :has()): a
+  stack of cards, photo first, every photo visible, no light.
+  Interactive (hover-capable, 64rem and wider, :has() supported): the list on 5 of 12 columns, one
+  large photo on the other 7, and light from the active photo. Exactly one item is active:
+  the hovered one, else the one with keyboard focus, else the first.
+*/
+:global(.aj) .index {
+  position: relative;
+  isolation: isolate;
+}
+
+:global(.aj) .in {
+  padding-block: var(--aj-section);
+}
+
+:global(.aj) .head {
+  position: relative;
+  z-index: 1;
+  margin-block-end: var(--s-32);
+}
+
+:global(.aj) .list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-48) var(--aj-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:global(.aj) .item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The stack has no light: it is only for the interactive layout. */
+:global(.aj) .index .light {
+  display: none;
+}
+
+:global(.aj) .item .figure {
+  order: -1;
+  margin-block-end: var(--s-16);
+}
+
+:global(.aj) .item .figure img {
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+:global(.aj) .row h3 a {
+  color: var(--aj-white);
+  text-decoration: none;
+}
+
+:global(.aj) .row p {
+  margin-block-start: var(--s-8);
+  color: var(--aj-mist);
+}
+
+/* The name's link covers the whole card. */
+:global(.aj) .row h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+:global(.aj) .all {
+  position: relative;
+  z-index: 1;
+  margin-block-start: var(--s-32);
+}
+
+:global(.aj) .all a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  font-weight: 600;
+}
+
+@media (min-width: 48rem) {
+  :global(.aj) .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) .head {
+    margin-block-end: var(--s-48);
+  }
+  :global(.aj) .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (min-width: 64rem) {
+  @supports selector(:has(a)) {
+    :global(.aj) .list {
+      --h: 35rem;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--count), auto);
+      gap: 0 var(--aj-gap);
+    }
+
+    /* The item's parts become grid items of the list, so the photo can span every row and stay in view. */
+    :global(.aj) .item {
+      display: contents;
+    }
+
+    :global(.aj) .row {
+      position: relative;
+      z-index: 1;
+      grid-column: 1 / span 5;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: var(--s-16);
+      border-block-start: 1px solid var(--aj-muted);
+    }
+
+    :global(.aj) .item:last-child .row {
+      border-block-end: 1px solid var(--aj-muted);
+    }
+
+    /* A hover bridge across the column gap, so moving from a name to its photo never lets go of the item. */
+    :global(.aj) .row::after {
+      content: "";
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 100%;
+      width: var(--aj-gap);
+    }
+
+    /* The gold rule over the active row. */
+    :global(.aj) .row::before {
+      content: "";
+      position: absolute;
+      inset: -1px 0 auto;
+      height: 3px;
+      background: var(--aj-gold);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    :global(.aj) .row h3 a {
+      color: var(--aj-mist);
+    }
+
+    :global(.aj) .row h3 a::after {
+      inset: 0;
+    }
+
+    /* Photos: all in the same place, beside every row, only the active one drawn. */
+    :global(.aj) .item .figure {
+      order: 0;
+      position: sticky;
+      top: calc(var(--bar) + var(--s-16));
+      z-index: 1;
+      grid-column: 6 / -1;
+      grid-row: 1 / -1;
+      align-self: start;
+      height: var(--h);
+      margin: 0;
+      visibility: hidden;
+      /*
+        Clipped to a 1px sliver, not to nothing: a photo clipped away entirely is never loaded by the
+        browser's lazy loading, so the first hover would show an empty box until it arrived. The
+        sliver is invisible (the photo is also `visibility: hidden`) and lets every photo load as the
+        section comes near the screen, like the stack does.
+      */
+      clip-path: inset(0 0 0 calc(100% - 1px));
+    }
+
+    :global(.aj) .item .figure img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    /* The light washes the whole section; its mask is 20% over the list and rises behind the photo. */
+    :global(.aj) .index .light {
+      z-index: 0;
+      visibility: hidden;
+      opacity: 0;
+    }
+    @supports (mask-image: linear-gradient(#000, #000)) {
+      :global(.aj) .index .light {
+        display: block;
+        mask-image: linear-gradient(to right, rgb(0 0 0 / 0.2) 42%, rgb(0 0 0 / 0.5) 64%);
+      }
+    }
+
+    /* One active item. Hover wins; with no hover, keyboard focus; with neither, the first. */
+    :global(.aj) .item:hover :is(.figure, .light),
+    :global(.aj) .list:not(:has(.item:hover)) .item:has(:focus-visible) :is(.figure, .light),
+    :global(.aj) .list:not(:has(.item:hover)):not(:has(:focus-visible)) .item:first-child :is(.figure, .light) {
+      visibility: visible;
+      opacity: 1;
+      clip-path: inset(0);
+    }
+
+    :global(.aj) .item:hover .row::before,
+    :global(.aj) .list:not(:has(.item:hover)) .item:has(:focus-visible) .row::before,
+    :global(.aj) .list:not(:has(.item:hover)):not(:has(:focus-visible)) .item:first-child .row::before {
+      transform: none;
+    }
+
+    :global(.aj) .item:hover .row h3 a,
+    :global(.aj) .list:not(:has(.item:hover)) .item:has(:focus-visible) .row h3 a,
+    :global(.aj) .list:not(:has(.item:hover)):not(:has(:focus-visible)) .item:first-child .row h3 a {
+      color: var(--aj-white);
+    }
+  }
+}
+
+/*
+  Index transitions (A-5): the photo is revealed from the right edge and the light fades in, the
+  gold rule draws in and the name brightens. The outgoing photo stays drawn until its clip has
+  finished (`visibility` is delayed), so two photos are briefly on screen during a change. Off under
+  reduced motion: the index still switches, at once. Light opacity is the only fade, and it carries no text.
+*/
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 64rem) {
+  @supports selector(:has(a)) {
+    :global(.aj) .item .figure {
+      transition: clip-path 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.6s;
+    }
+    :global(.aj) .index .light {
+      transition: opacity 0.6s, visibility 0s 0.6s;
+    }
+    :global(.aj) .row::before {
+      transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    :global(.aj) .row h3 a {
+      transition: color 0.2s;
+    }
+    :global(.aj) .item:hover :is(.figure, .light),
+    :global(.aj) .list:not(:has(.item:hover)) .item:has(:focus-visible) :is(.figure, .light),
+    :global(.aj) .list:not(:has(.item:hover)):not(:has(:focus-visible)) .item:first-child :is(.figure, .light) {
+      transition-delay: 0s;
+    }
+  }
+}

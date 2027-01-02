@@ -1,6 +1,7 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
 import type { RegisterRow } from "./register";
+import type { Counts } from "./statement";
 
 /** A photo as pages need it: text, credit, rendering mark and every file Payload made for it. */
 export type Photo = {
@@ -145,6 +146,35 @@ export async function getProjects(): Promise<ProjectCard[]> {
     overrideAccess: true,
   });
   return docs.map((d) => toProjectCard(d));
+}
+
+/**
+ * The project after `slug` in the order of /projects, wrapping from the last to the first (R-11),
+ * or null when there are fewer than two projects or the address is unknown.
+ * Decision: it picks from `getProjects()`, so its order can never differ from the projects page.
+ */
+export async function getNextProject(slug: string): Promise<ProjectCard | null> {
+  const projects = await getProjects();
+  const at = projects.findIndex((p) => p.slug === slug);
+  if (projects.length < 2 || at < 0) return null;
+  return projects[(at + 1) % projects.length];
+}
+
+/**
+ * The live counts behind the home statement and the "all projects" link (R-6): register entries,
+ * offices and projects are counted in the database; clients are the names in the `clients` global.
+ * Reads only those three collections and that global, by name (R-18); `count` returns a number and
+ * no document, so no owner, contractor or other field leaves the database.
+ */
+export async function getCounts(): Promise<Counts> {
+  const payload = await cms();
+  const [register, offices, projects, clients] = await Promise.all([
+    payload.count({ collection: "register-entries", overrideAccess: true }),
+    payload.count({ collection: "offices", overrideAccess: true }),
+    payload.count({ collection: "projects", overrideAccess: true }),
+    payload.findGlobal({ slug: "clients", depth: 0, select: { names: true }, overrideAccess: true }),
+  ]);
+  return { register: register.totalDocs, offices: offices.totalDocs, projects: projects.totalDocs, clients: (clients.names ?? []).length };
 }
 
 /** Every project address, for `generateStaticParams`. Reads only `slug` from `projects`. */

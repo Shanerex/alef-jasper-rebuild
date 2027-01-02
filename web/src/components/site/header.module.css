@@ -1,11 +1,31 @@
 /*
   Header. The base stylesheet's `.aj-header`, `.aj-brand` and `.aj-nav` do the layout; this file
-  only hides the inline nav below 64rem (the mobile menu takes over) and caps the logo size.
+  makes the bar sticky, sets its height from `--bar`, hides the inline nav below 64rem (the mobile
+  menu takes over) and caps the logo size.
   Selectors carry :global(.aj) so they outrank `.aj img` and `.aj a` in the base stylesheet.
 */
 :global(.aj) .bar {
+  z-index: 10;
   background: var(--aj-white);
   border-block-end: 1px solid var(--aj-line);
+}
+
+/* Sticky only on screens at least 30rem tall: a phone in landscape keeps its whole height for the page (R-2). */
+@media (min-height: 30rem) {
+  :global(.aj) .bar {
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* `--bar` counts the 1px rule, so the hero can be exactly "the screen minus the header". */
+:global(.aj) .bar :global(.aj-header) {
+  min-height: calc(var(--bar) - 1px);
+  padding-block: var(--s-8);
+}
+
+:global(.aj) .bar :global(.aj-nav) {
+  gap: var(--s-8) var(--s-24);
 }
 
 :global(.aj) .navWrap {

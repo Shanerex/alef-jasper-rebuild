@@ -36,7 +36,10 @@ test.describe("every route", () => {
 
       for (const img of await page.locator("img").all()) {
         const alt = await img.getAttribute("alt");
-        expect(alt && alt.trim(), `alt of ${await img.getAttribute("src")}`).toBeTruthy();
+        // Empty alt text is allowed only on the blurred light copies, which are hidden from screen readers (ALEF-019 R-16).
+        const hiddenLight = await img.evaluate((el) => Boolean(el.closest("[aria-hidden='true'][data-light]")));
+        if (hiddenLight) expect(alt, "alt of a light copy").toBe("");
+        else expect(alt && alt.trim(), `alt of ${await img.getAttribute("src")}`).toBeTruthy();
         expect(await img.getAttribute("width")).toBeTruthy();
         expect(await img.getAttribute("height")).toBeTruthy();
         const src = (await img.getAttribute("src"))!;
@@ -113,6 +116,8 @@ test.describe("reaching every route from the home page (AC-18)", () => {
     for (const route of [...ROUTES, NOT_FOUND]) {
       await page.goto(route);
       await expect(page.locator("header nav[aria-label='Main'] a.aj-button"), route).toHaveAttribute("href", "/contact");
+      // The header button is outlined on every page: the hero or the quote band owns the solid one (ALEF-019 R-1).
+      await expect(page.locator("header nav[aria-label='Main'] a.aj-button"), route).toHaveClass(/aj-outline/);
     }
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/about");

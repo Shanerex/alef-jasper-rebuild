@@ -1,0 +1,4 @@
+/* The line that links to the register, below the cards. Selectors carry :global(.aj) to outrank the base stylesheet. */
+:global(.aj) .register {
+  margin-block-start: var(--s-48);
+}

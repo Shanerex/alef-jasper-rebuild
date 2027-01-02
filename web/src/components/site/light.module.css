@@ -1,0 +1,32 @@
+/*
+  Ambient light: a blurred copy of the photo over navy. The copy is larger than its box so the
+  soft edge of the blur falls outside it, and the box clips it. Without mask support the box is
+  not drawn at all (an unmasked copy would be too bright behind text). The default mask shows the
+  copy at 20%, which with navy over it keeps gold text at 4.5:1 even if the photo were pure white;
+  a page part may set a mask that is lower, never higher, behind text.
+*/
+:global(.aj) .light {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@supports (mask-image: linear-gradient(#000, #000)) {
+  :global(.aj) .light {
+    display: block;
+    mask-image: linear-gradient(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.2));
+  }
+}
+
+:global(.aj) .light img {
+  position: absolute;
+  inset: -6rem;
+  width: calc(100% + 12rem);
+  max-inline-size: none;
+  height: calc(100% + 12rem);
+  object-fit: cover;
+  filter: blur(3rem) saturate(1.4);
+  border-radius: 0;
+}

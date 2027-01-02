@@ -2,7 +2,7 @@
 :global(.aj) .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: calc(var(--aj-gap) * 1.5);
+  gap: var(--s-48) var(--aj-gap);
 }
 
 @media (min-width: 64rem) {
@@ -23,11 +23,11 @@
 
 :global(.aj) .aside {
   align-self: start;
-  padding: 1.5rem;
+  padding: var(--s-24);
   border: 1px solid var(--rule);
   border-radius: var(--aj-radius);
   display: grid;
-  gap: 0.75rem;
+  gap: var(--s-8);
 }
 
 :global(.aj) .aside a {
@@ -35,4 +35,14 @@
   align-items: center;
   min-height: 2.75rem;
   overflow-wrap: anywhere;
+}
+
+:global(.aj) .formBody {
+  margin-block-start: var(--s-24);
+}
+
+/* "Call us" and "Visit us": plain bold text, not uppercase labels (R-2). */
+:global(.aj) .label {
+  color: var(--heading);
+  font-weight: 600;
 }

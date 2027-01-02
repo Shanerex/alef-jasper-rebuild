@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLANK, type RegisterRow, filterRegister, padNumber, showBlank } from "../src/lib/register";
+import { BLANK, type RegisterRow, filterRegister, padNumber, showBlank, showsRegisterList } from "../src/lib/register";
 
 const rows: RegisterRow[] = [
   { number: 7, name: "Alpha Tower", owner: "Example Holdings", contractor: null },
@@ -51,5 +51,34 @@ describe("filterRegister", () => {
   });
   it("returns nothing when nothing matches", () => {
     expect(filterRegister(rows, "zzz")).toEqual([]);
+  });
+});
+
+describe("showsRegisterList (ALEF-019 R-10, AC-8)", () => {
+  const project = (over: Partial<{ name: string; summary: string | null; entries: { name: string }[] }> = {}) => ({
+    name: "Sample Tower",
+    summary: null,
+    entries: [{ name: "Sample Tower" }],
+    ...over,
+  });
+
+  it("hides the list for one entry with the project's own name and no summary", () => {
+    expect(showsRegisterList(project())).toBe(false);
+  });
+  it("compares the names without case or extra spaces", () => {
+    expect(showsRegisterList(project({ entries: [{ name: "  sample   TOWER " }] }))).toBe(false);
+  });
+  it("shows the list when there is a summary", () => {
+    expect(showsRegisterList(project({ summary: "A made-up summary." }))).toBe(true);
+  });
+  it("shows the list for two or more entries", () => {
+    expect(showsRegisterList(project({ entries: [{ name: "Sample Tower" }, { name: "Sample Tower" }] }))).toBe(true);
+  });
+  it("shows the list for one differently named entry", () => {
+    expect(showsRegisterList(project({ entries: [{ name: "Sample Tower, Phase 2" }] }))).toBe(true);
+  });
+  it("never shows an empty list, even with a summary", () => {
+    expect(showsRegisterList(project({ entries: [] }))).toBe(false);
+    expect(showsRegisterList(project({ entries: [], summary: "A made-up summary." }))).toBe(false);
   });
 });

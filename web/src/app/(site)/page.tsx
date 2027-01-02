@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
-import { Photo } from "@/components/site/photo";
+import { Hero } from "@/components/site/hero";
 import { QuoteBand } from "@/components/site/quote-band";
-import { ProjectCard } from "@/components/site/project-card";
-import { getHome } from "@/lib/cms";
-import { SIZES_HERO } from "@/lib/photo";
+import { ProjectIndex } from "@/components/site/project-index";
+import { getCounts, getHome, getServices } from "@/lib/cms";
+import { statementClauses } from "@/lib/statement";
 import styles from "./home.module.css";
 
 export const metadata: Metadata = {
@@ -14,49 +15,64 @@ export const metadata: Metadata = {
 };
 
 /**
- * Home page (R-5): the hero (heading, text and, when staff set one, a photo) and the featured
- * projects in the order staff set in /admin. Reads the homepage global through `getHome`.
+ * Home page (R-3): the full-bleed hero (heading, text, the quote button and, when staff set one,
+ * a photo) and the project index: the featured projects in the order staff set in /admin. Reads
+ * the homepage global through `getHome` and the project count through `getCounts`.
  * Decisions: a hero with no photo shows its copy alone on the navy panel (A-2); the hero photo
  * is the first image on the page, so it loads eagerly with high priority (it is the LCP
  * candidate); the featured section is left out when staff picked no projects.
  */
 export default async function HomePage() {
-  const home = await getHome();
+  const [home, counts, services] = await Promise.all([getHome(), getCounts(), getServices()]);
+  const clauses = statementClauses(counts);
   return (
     <>
-      <section className={`aj-hero aj-dark ${home.image ? "" : styles.solo}`}>
-        <div className={`aj-hero-copy ${styles.heroCopy}`}>
-          <p className="aj-label">ALEF and Jasper</p>
-          <h1>{home.heading}</h1>
-          {home.text ? <p>{home.text}</p> : null}
-          <div className="aj-actions">
-            <Link className="aj-button" href="/projects">
-              View projects
-            </Link>
+      <Hero variant="home" heading={home.heading} text={home.text} photo={home.image}>
+        <div className="aj-actions">
+          <Link className="aj-button" href="/contact">
+            Request a quote
+          </Link>
+          <Link className="aj-button aj-outline" href="/projects">
+            View projects
+          </Link>
+        </div>
+      </Hero>
+
+      <ProjectIndex projects={home.featured} total={counts.projects} />
+
+      {clauses.length > 0 ? (
+        <section className="aj-ivory" aria-label="In numbers" data-statement="">
+          <div className="aj-container aj-section">
+            <p className={`${styles.statement} aj-reveal`}>
+              {clauses.map((clause) => (
+                <Fragment key={clause.href}>
+                  <Link href={clause.href}>{clause.link}</Link>
+                  {clause.rest}{" "}
+                </Fragment>
+              ))}
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      {services.length > 0 ? (
+        <section className={`aj-container aj-section aj-split ${styles.services}`} aria-labelledby="what-we-prepare" data-services="">
+          <div className="aj-group">
+            <h2 id="what-we-prepare">What we prepare</h2>
+            <p>Drawings and schedules that your site team and your fabricator can work from.</p>
             <Link className="aj-button aj-outline" href="/services">
               Our services
             </Link>
           </div>
-        </div>
-        {home.image ? <Photo photo={home.image} sizes={SIZES_HERO} variant="fill" priority /> : null}
-      </section>
-
-      {home.featured.length > 0 ? (
-        <section className="aj-container aj-section" aria-labelledby="featured">
-          <div className={styles.sectionHead}>
-            <div className="aj-stack">
-              <p className="aj-label">Selected work</p>
-              <h2 id="featured">Featured projects</h2>
-            </div>
-            <Link className="aj-button aj-outline" href="/projects">
-              All projects
-            </Link>
-          </div>
-          <div className="aj-grid" data-cards>
-            {home.featured.map((project, position) => (
-              <ProjectCard key={project.slug} project={project} position={home.image ? position + 1 : position} />
+          <ul className="aj-rows">
+            {services.map((service) => (
+              <li key={service.title}>
+                <h3>
+                  <Link href="/services">{service.title}</Link>
+                </h3>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
 

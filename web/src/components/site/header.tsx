@@ -8,7 +8,9 @@ import styles from "./header.module.css";
  *
  * Decisions: a white bar, because the logos are shown on white only (design guide); the inline
  * nav is hidden below 64rem by a wrapper (not by `.aj-nav`, so the base stylesheet's phone rule
- * for `.aj-nav` never applies) and the mobile menu takes its place. The header is not sticky.
+ * for `.aj-nav` never applies) and the mobile menu takes its place. The bar is sticky on screens
+ * at least 30rem tall (R-2), and the quote button is outlined on every page, because each view
+ * may hold only one solid button and the hero or the quote band owns it (R-1).
  * Gotcha: there is no "current page" marker, because that needs the path at request time and
  * these pages are static; the menu (client) is the only part that could know it.
  */
@@ -27,7 +29,7 @@ export function SiteHeader() {
                 {link.label}
               </Link>
             ))}
-            <Link className="aj-button" href={QUOTE_LINK.href}>
+            <Link className="aj-button aj-outline" href={QUOTE_LINK.href}>
               {QUOTE_LINK.label}
             </Link>
           </nav>

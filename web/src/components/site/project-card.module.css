@@ -1,15 +1,16 @@
 /*
-  A project card: photo, name and facts. The name's link covers the whole card, so the card is one big target.
-  The card spans three rows of the card grid and shares them (subgrid): photo with its credit, name, facts.
-  So the names of cards in one row start at the same height, whether or not a card has a credit or
-  rendering line, and the credit stays directly under its photo. The card's own row gap is 0 so the
-  name sits close to the photo; a card alone in its row (phone) just takes its own height.
+  A project card: photo, name, sector and place, credit. The name's link covers the whole card, so
+  the card is one big target. The card spans four rows of the card grid and shares them (subgrid):
+  photo, name, facts, credit. So the names of cards in one row start at the same height, whether or
+  not a card has a credit line, and the credit stays under the facts. The card's own row gap is 0
+  so the parts sit close together; a card alone in its row (phone) just takes its own height.
+  Selectors carry :global(.aj) to outrank the base stylesheet.
 */
 :global(.aj) .card {
   position: relative;
   min-width: 0;
   display: grid;
-  grid-row: span 3;
+  grid-row: span 4;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
   row-gap: 0;
@@ -27,10 +28,12 @@
   grid-row: 3;
 }
 
+:global(.aj) .card > .credit {
+  grid-row: 4;
+}
+
 :global(.aj) .title {
-  margin-block-start: 0.75rem;
-  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
-  line-height: 1.25;
+  margin-block-start: var(--s-16);
 }
 
 :global(.aj) .title a {
@@ -46,10 +49,21 @@
 
 :global(.aj) .title a:hover {
   text-decoration: underline;
+  text-decoration-color: var(--aj-gold);
 }
 
 :global(.aj) .meta {
-  margin-block-start: 0.25rem;
+  margin-block-start: var(--s-8);
   color: var(--secondary);
-  font-size: 0.9375rem;
+}
+
+/* Two large cards then three smaller ones, repeating, from 64rem (R-8); two per row on a tablet and one on a phone come from the base grid. */
+@media (min-width: 64rem) {
+  :global(.aj) .card {
+    grid-column: span 4;
+  }
+  :global(.aj) .card:nth-child(5n + 1),
+  :global(.aj) .card:nth-child(5n + 2) {
+    grid-column: span 6;
+  }
 }

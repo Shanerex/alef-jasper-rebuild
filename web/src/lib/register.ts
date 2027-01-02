@@ -35,3 +35,24 @@ export function filterRegister<T extends RegisterRow>(rows: T[], query: string):
     return words.every((word) => haystack.includes(word));
   });
 }
+
+/** Lowercases and collapses spaces, so "Tower  One" and "tower one" are the same name. */
+function sameName(a: string, b: string): boolean {
+  const norm = (v: string) => v.toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a) === norm(b);
+}
+
+/**
+ * Whether a project page shows its separate "On our register" list (R-10, AC-8): only when the
+ * list adds something the page does not already say. That is a summary beside at least one
+ * entry, more than one entry, or one entry whose name differs from the project's own (compared
+ * without case or extra spaces). One entry with the project's own name and no summary would
+ * only repeat the heading, so it is hidden; the padded number still shows in the facts band.
+ * Gotcha: with no entries at all there is nothing to list, so it is never shown, even with a summary.
+ */
+export function showsRegisterList(project: { name: string; summary: string | null; entries: { name: string }[] }): boolean {
+  if (project.entries.length === 0) return false;
+  if (project.summary) return true;
+  if (project.entries.length > 1) return true;
+  return !sameName(project.entries[0].name, project.name);
+}

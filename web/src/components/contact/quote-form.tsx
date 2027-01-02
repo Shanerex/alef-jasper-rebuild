@@ -98,7 +98,7 @@ export function QuoteForm() {
   if (status === "success") {
     return (
       <div className={styles.success}>
-        <p className="aj-label">Request received</p>
+        <p className={styles.received}>Request received</p>
         <h2>Thank you. We have your enquiry.</h2>
         <p>
           A member of the ALEF team will get back to you shortly. For anything urgent, call the Dubai office on{" "}

@@ -1,22 +1,38 @@
-/* Team cards: portrait on white, then name, job title, department and office. */
-:global(.aj) .card {
+/*
+  Team cards: a smaller portrait on white, then the name at lead size (larger than body text at
+  every width), the job title, department and office. Four to a row from 64rem, three from 48rem
+  and two on a phone: the base grid has 12 columns from 48rem and 4 below. Selectors carry
+  :global(.aj) to outrank the base stylesheet's `.aj-grid > *`.
+*/
+:global(.aj) :global(.aj-grid) > .card {
+  grid-column: span 2;
   min-width: 0;
 }
 
+@media (min-width: 48rem) {
+  :global(.aj) :global(.aj-grid) > .card {
+    grid-column: span 4;
+  }
+}
+
+@media (min-width: 64rem) {
+  :global(.aj) :global(.aj-grid) > .card {
+    grid-column: span 3;
+  }
+}
+
 :global(.aj) .card h2 {
-  margin-block-start: 0.75rem;
-  font-size: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
-  line-height: 1.25;
+  margin-block-start: var(--s-16);
+  font: 400 var(--t-lead) var(--aj-display);
 }
 
 :global(.aj) .role {
-  margin-block-start: 0.25rem;
+  margin-block-start: var(--s-8);
   color: var(--heading);
   font-weight: 600;
 }
 
 :global(.aj) .meta {
-  margin-block-start: 0.125rem;
+  margin-block-start: var(--s-8);
   color: var(--secondary);
-  font-size: 0.9375rem;
 }

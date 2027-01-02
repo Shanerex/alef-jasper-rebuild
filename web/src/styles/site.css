@@ -9,17 +9,168 @@
   about 83% of the screen and cards get bigger. Both formulas start at exactly 1600px with no
   jump. Adding to `100%` (not to a px size) keeps the visitor's own default text size working.
   Breakpoints stay in media queries, which ignore the root size.
+  `--bar` is the full height of the sticky header, its 1px rule included, so the hero can be
+  "the screen minus the header" and a focused element is scrolled clear of it (AC-16).
 */
 html {
   font-size: calc(100% + max(0px, 0.625vw - 10px, 0.9375vw - 16px));
+  --bar: 5rem;
+}
+/* The header is sticky only on screens at least 30rem tall, so the scroll margin is too. */
+@media (min-height: 30rem) {
+  html {
+    scroll-padding-top: calc(var(--bar) + 1rem);
+  }
 }
 
+/*
+  The token layer (ALEF-019 R-2, AC-21). Every margin, padding, gap and font on the site uses
+  these, and `tests/css-scale.ts` reads our CSS to keep it that way.
+  - Spacing: 8, 16, 24, 32, 48, 64 and 96px steps, written in rem so they still scale from 1600px.
+  - Type: size/line-height pairs, used as `font: 400 var(--t-page) var(--aj-display)`. They step
+    at 48rem and 64rem and are never fluid, so a size can be read off the page and tested.
+  - Layout: side margin 16/32/64, column gap 16/24/32 and section space 48/64/96 at phone /
+    from 48rem / from 64rem. `--pad` is the distance from the screen edge to the content (`--pad-vw` when the part is narrower than the screen).
+  The body and lead sizes take their only step at 48rem, so a zoomed-in page (which uses the
+  tablet sizes) keeps body text at least twice as large at 250% (ALEF-016 zoom check).
+*/
 body.aj {
   --aj-max: max(75rem, min(125vw - 800px, 83.3333vw));
   /* Local fonts first, as the design guide says; the downloaded web fonts are the fallback. */
   --aj-display: "Baskerville Old Face", var(--font-display), Baskerville, Georgia, serif;
   --aj-sans: "Segoe UI", var(--font-sans), system-ui, Arial, sans-serif;
+  --s-8: 0.5rem;
+  --s-16: 1rem;
+  --s-24: 1.5rem;
+  --s-32: 2rem;
+  --s-48: 3rem;
+  --s-64: 4rem;
+  --s-96: 6rem;
+  --aj-gutter: var(--s-16);
+  --aj-gap: var(--s-16);
+  --aj-section: var(--s-48);
+  --pad: max(var(--aj-gutter), (100% - var(--aj-max)) / 2);
+  /* The same distance measured against the screen, for a part that is only half as wide (the next-project text). */
+  --pad-vw: max(var(--aj-gutter), (100vw - var(--aj-max)) / 2);
+  --t-hero: 2.5rem/3rem;
+  --t-page: 2.5rem/3rem;
+  --t-section: 2rem/2.5rem;
+  --t-sub: 1.5rem/2rem;
+  --t-lead: 1.125rem/1.75rem;
+  --t-body: 1rem/1.5rem;
+  --t-ui: 1rem/1.5rem;
+  --t-small: 0.875rem/1.25rem;
+  --t-quote: 2rem/2.5rem;
+  --t-company: 1.25rem/2rem;
+  --t-phone: 1.5rem/2rem;
+  font: 400 var(--t-body) var(--aj-sans);
   overflow-wrap: break-word;
+}
+
+@media (min-width: 48rem) {
+  body.aj {
+    --aj-gutter: var(--s-32);
+    --aj-gap: var(--s-24);
+    --aj-section: var(--s-64);
+    --t-hero: 3rem/3.5rem;
+    --t-section: 2.5rem/3rem;
+    --t-lead: 1.25rem/2rem;
+    --t-body: 1.125rem/1.75rem;
+    --t-quote: 2.5rem/3rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  body.aj {
+    --aj-gutter: var(--s-64);
+    --aj-gap: var(--s-32);
+    --aj-section: var(--s-96);
+    --t-hero: 4rem/4.5rem;
+    --t-page: 3rem/3.5rem;
+    --t-section: 3rem/3.5rem;
+    --t-sub: 2rem/2.5rem;
+  }
+}
+
+/*
+  The scale applied to the elements every page shares. Each rule outranks the same element in
+  alef-jasper.css by one step (`body.aj` against `.aj`), which is how the stylesheet stays unedited.
+*/
+body.aj h1 {
+  font: 400 var(--t-page) var(--aj-display);
+}
+body.aj h2 {
+  font: 400 var(--t-section) var(--aj-display);
+}
+body.aj h3 {
+  font: 400 var(--t-sub) var(--aj-display);
+}
+body.aj .aj-lead {
+  font: 400 var(--t-lead) var(--aj-sans);
+}
+body.aj :is(small, figcaption, .aj-caption) {
+  font: 400 var(--t-small) var(--aj-sans);
+}
+body.aj .aj-button {
+  padding: var(--s-8) var(--s-24);
+  font: 600 var(--t-ui) var(--aj-sans);
+}
+body.aj .aj-nav a:not(.aj-button) {
+  font: 600 var(--t-ui) var(--aj-sans);
+}
+body.aj label {
+  margin-block-end: var(--s-8);
+  font: 600 var(--t-ui) var(--aj-sans);
+}
+body.aj :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], select, textarea) {
+  padding: var(--s-8) var(--s-16);
+  font: 400 var(--t-ui) var(--aj-sans);
+}
+body.aj :is(th, td) {
+  padding: var(--s-8) var(--s-16);
+}
+
+/*
+  Shared page classes, for layouts that more than one page uses.
+  `.aj-lead` is the larger intro text; `.aj-split` puts a heading block on 5 of 12 columns and
+  its content on 6 (from 64rem; stacked below); `.aj-rows` makes each child a ruled row.
+*/
+body.aj .aj-split {
+  display: grid;
+  gap: var(--s-32) var(--aj-gap);
+}
+body.aj .aj-split > * {
+  min-width: 0;
+}
+body.aj .aj-group > * + * {
+  margin-block-start: var(--s-24);
+}
+@media (min-width: 64rem) {
+  body.aj .aj-split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  body.aj .aj-split > :first-child {
+    grid-column: span 5;
+  }
+  body.aj .aj-split > :last-child {
+    grid-column: 7 / -1;
+  }
+}
+/* Rows of cards sit 48px apart; the column gap is `--aj-gap`. */
+body.aj .aj-grid {
+  row-gap: var(--s-48);
+}
+body.aj .aj-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.aj .aj-rows > * {
+  padding-block: var(--s-24);
+  border-block-start: 1px solid var(--rule);
+}
+body.aj .aj-rows > :last-child {
+  border-block-end: 1px solid var(--rule);
 }
 
 /* Long names, emails and phone numbers wrap; nothing is cut with an ellipsis. */
@@ -33,7 +184,7 @@ body.aj .aj-skip {
   inset-inline-start: 0.5rem;
   inset-block-start: 0.5rem;
   z-index: 100;
-  padding: 0.75rem 1rem;
+  padding: var(--s-8) var(--s-16);
   background: var(--aj-navy);
   color: var(--aj-white);
   border-radius: var(--aj-radius);
@@ -66,4 +217,52 @@ body.aj {
 }
 body.aj > main {
   flex: 1 0 auto;
+}
+
+/*
+  The heading band of every inner page (R-2): the title on 5 of 12 columns and the lead on 6,
+  from 64rem; stacked on a phone and tablet. Space above and below is 48px, then 64px.
+*/
+body.aj .aj-intro-in {
+  display: grid;
+  gap: var(--s-16) var(--aj-gap);
+  padding-block: var(--s-48);
+}
+body.aj .aj-intro-in > * {
+  min-width: 0;
+}
+@media (min-width: 64rem) {
+  body.aj .aj-intro-in {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: end;
+    padding-block: var(--s-64);
+  }
+  body.aj .aj-intro-in > h1 {
+    grid-column: span 5;
+  }
+  body.aj .aj-intro-in > p {
+    grid-column: 7 / -1;
+  }
+}
+
+/*
+  Scroll reveals (R-16, A-5): a small rise as a block enters the screen, for `.aj-reveal` and for
+  the rows of a ruled list. Transform only, so text is never faded and nothing is hidden before it
+  shows; the whole block is inside both the no-preference media query and a support check, so a
+  visitor who asks for reduced motion, or a browser without scroll-driven animation, sees the
+  finished page.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body.aj :is(.aj-reveal, .aj-rows > *) {
+      animation: aj-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes aj-rise {
+  from {
+    transform: translateY(1.5rem);
+  }
 }

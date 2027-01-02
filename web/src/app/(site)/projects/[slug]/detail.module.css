@@ -1,63 +1,73 @@
-/* Project detail: photo on 8 of 12 columns and the facts on 4 from 64rem; stacked below. */
-:global(.aj) .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--aj-gap);
+/*
+  Project page parts below the hero: the facts band (sector, place, register numbers) lit by the
+  hero photo, the summary and the "On our register" list. Selectors carry :global(.aj) to outrank
+  the base stylesheet.
+*/
+:global(.aj) .facts {
+  position: relative;
+  isolation: isolate;
 }
 
-@media (min-width: 64rem) {
-  :global(.aj) .layout {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  :global(.aj) .photo {
-    grid-column: span 8;
-  }
-  :global(.aj) .facts {
-    grid-column: span 4;
-  }
+/* The light is the hero photo again, mirrored like its reflection in water; 70% at the top edge, 20% by the time the text starts. */
+:global(.aj) .facts .light {
+  mask-image: linear-gradient(rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.2) 3rem);
 }
 
-:global(.aj) .layout > * {
-  min-width: 0;
+:global(.aj) .facts .light img {
+  transform: scaleY(-1);
+  object-position: center top;
 }
 
 :global(.aj) .facts dl {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  margin: 0;
+  gap: var(--s-24) var(--aj-gap);
+  margin-block: 0;
+  padding-block: var(--s-48);
+}
+
+:global(.aj) .facts dl > * {
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  :global(.aj) .facts dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 :global(.aj) .facts dt {
-  font: 700 0.75rem/1.5 var(--aj-sans);
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--label);
+  color: var(--aj-mist);
+  font: 400 var(--t-small) var(--aj-sans);
 }
 
 :global(.aj) .facts dd {
   margin: 0;
+  color: var(--aj-white);
+  font: 600 var(--t-lead) var(--aj-sans);
   overflow-wrap: anywhere;
 }
 
+:global(.aj) .summary {
+  max-inline-size: 48rem;
+}
+
 :global(.aj) .entries {
-  list-style: none;
-  margin: 0.5rem 0 0;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 :global(.aj) .entries li {
   display: flex;
-  gap: 0.75rem;
-  padding-block: 0.5rem;
-  border-block-end: 1px solid var(--rule);
+  gap: var(--s-24);
 }
 
 :global(.aj) .entries .num {
   flex: none;
+  color: var(--heading);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  color: var(--heading);
 }
 
 :global(.aj) .entries li > span:last-child {

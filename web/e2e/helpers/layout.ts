@@ -20,16 +20,20 @@ export const AC21_SIZES = [
  * - the page scrolls sideways;
  * - a visible element sticks out past the left or right edge of the screen;
  * - an element cuts its own content off (overflow hidden or scrolling sideways, or an ellipsis);
- * - two controls, images or lines of text overlap each other;
+ * - two controls, images or lines of text overlap each other, except text or a control that sits
+ *   in a `[data-on-photo]` element over an image inside that element's own parent (a hero's text,
+ *   a credit tab). Text over text, or over a control, is always reported. Content that has
+ *   scrolled beneath a sticky header is not an overlap, but at the top of the page it still is;
  * - below 64rem wide, a button, field or nav link is shorter than 44px;
- * - at 1920px wide and up, the content area is under 80% of the width, a card list shows
- *   other than three cards per row, or body text is not larger than it is at 1440px.
+ * - at 1920px wide and up, the content area is under 80% of the width, any row of a card list
+ *   (`data-cards`) differs from its pattern (three per row by default; `data-cards="2 3"` is rows of
+ *   two then three, repeating; `"4"` is four), or body text is not larger than it is at 1440px.
  *
  * What it cannot judge: whether the page looks good. A person views screenshots for that (T-27).
  * Gotchas: it ignores what is hidden from everyone (display none, zero size), visually hidden
  * text (the 1px clipped kind), and the `aria-hidden` honeypot field, since none is on screen.
- * Elements that wrap to several lines are compared line by line, so a wrapped link does not
- * count as overlapping its neighbours. Lines of one paragraph may overlap slightly when the
+ * Elements that wrap to several lines (text, and links inside a sentence) are compared line by
+ * line, so a wrapped link does not count as overlapping its neighbours. Lines of one paragraph may overlap slightly when the
  * line height is below the font's own height, so text overlap counts only above 40% of a line.
  */
 export async function checkLayout(page: Page, options: { bodyFontAt1440?: number } = {}): Promise<string[]> {
@@ -91,12 +95,14 @@ export async function checkLayout(page: Page, options: { bodyFontAt1440?: number
       }
 
       // 4. Overlaps. Boxes: one per control or image, one per line of text.
-      type Box = { owner: Element; kind: "control" | "text"; r: DOMRect };
+      type Box = { owner: Element; kind: "control" | "text"; r: DOMRect; inline?: boolean };
       const boxes: Box[] = [];
       const isControl = (el: Element) => el.matches("a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button]");
       for (const el of all) {
         if (isControl(el) || el.tagName === "IMG" || el.tagName.toLowerCase() === "svg") {
-          boxes.push({ owner: el, kind: "control", r: el.getBoundingClientRect() });
+          // A link inside a sentence that wraps is several boxes, one per line, not one tall box that covers its neighbours.
+          const rects = getComputedStyle(el).display === "inline" ? Array.from(el.getClientRects()).filter((r) => r.width > 1 && r.height > 1) : [el.getBoundingClientRect()];
+          for (const r of rects) boxes.push({ owner: el, kind: "control", r, inline: rects.length > 0 && getComputedStyle(el).display === "inline" });
         }
       }
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -108,18 +114,33 @@ export async function checkLayout(page: Page, options: { bodyFontAt1440?: number
         range.selectNodeContents(n);
         for (const r of Array.from(range.getClientRects())) if (r.width > 1 && r.height > 1) boxes.push({ owner: parent, kind: "text", r });
       }
+      /** True when `text` sits on a photo on purpose: `image` is an img and `text` is in a `[data-on-photo]` whose parent holds that image. */
+      const onPhoto = (text: Element, image: Element): boolean => {
+        if (image.tagName !== "IMG" || text.tagName === "IMG") return false;
+        const marked = text.closest("[data-on-photo]");
+        return Boolean(marked?.parentElement?.contains(image));
+      };
+      /** True for anything inside a header that stays on screen while the page scrolls. */
+      const underStuckHeader = (el: Element): boolean => {
+        const bar = el.closest("header");
+        return Boolean(bar && ["sticky", "fixed"].includes(getComputedStyle(bar).position));
+      };
       let reported = 0;
       for (let i = 0; i < boxes.length && reported < 10; i++) {
         for (let j = i + 1; j < boxes.length && reported < 10; j++) {
           const a = boxes[i];
           const b = boxes[j];
           if (a.owner === b.owner || a.owner.contains(b.owner) || b.owner.contains(a.owner)) continue;
+          if (onPhoto(a.owner, b.owner) || onPhoto(b.owner, a.owner)) continue;
+          if (scrollY > 0 && underStuckHeader(a.owner) !== underStuckHeader(b.owner)) continue;
           const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
           const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
           if (w <= 2 || h <= 2) continue;
           const smaller = Math.min(a.r.height, b.r.height);
-          const needs = a.kind === "text" && b.kind === "text" ? 0.4 : 0.2;
-          if (h > smaller * needs || (a.kind === "control" && b.kind === "control" && w * h > 16)) {
+          // Lines of text, and links inside a sentence, have boxes a little taller than their line, so neighbouring lines may touch.
+          const loose = (a.kind === "text" || a.inline) && (b.kind === "text" || b.inline);
+          const needs = loose ? 0.4 : 0.2;
+          if (h > smaller * needs || (a.kind === "control" && b.kind === "control" && !(a.inline && b.inline) && w * h > 16)) {
             out.push(`overlap: ${describe(a.owner)} and ${describe(b.owner)}`);
             reported++;
           }
@@ -144,9 +165,26 @@ export async function checkLayout(page: Page, options: { bodyFontAt1440?: number
           if (unseen(list)) continue;
           const items = Array.from(list.children).filter((c) => !unseen(c));
           if (items.length < 3) continue;
-          const firstTop = items[0].getBoundingClientRect().top;
-          const perRow = items.filter((c) => Math.abs(c.getBoundingClientRect().top - firstTop) < 4).length;
-          if (perRow !== 3) out.push(`${perRow} cards per row, expected 3: ${describe(list)}`);
+          // The pattern: `data-cards="2 3"` means rows of two, then three, repeating.
+          // A bare attribute (React writes `data-cards="true"`) has no numbers in it, so it means the default.
+          const numbers = (list.getAttribute("data-cards") ?? "").split(/\s+/).map(Number).filter((n) => n > 0);
+          const pattern = numbers.length > 0 ? numbers : [3];
+          // Group the items into rows by their top edge, then check every row but the last exactly; the last may be shorter.
+          const rows: number[] = [];
+          let rowTop = Number.NEGATIVE_INFINITY;
+          for (const item of items) {
+            const top = item.getBoundingClientRect().top;
+            if (Math.abs(top - rowTop) >= 4) {
+              rows.push(0);
+              rowTop = top;
+            }
+            rows[rows.length - 1]++;
+          }
+          rows.forEach((perRow, i) => {
+            const expected = pattern[i % pattern.length];
+            const last = i === rows.length - 1;
+            if (last ? perRow > expected : perRow !== expected) out.push(`${perRow} cards per row, expected ${expected} (row ${i + 1} of ${rows.length}): ${describe(list)}`);
+          });
         }
         const p = document.querySelector("main p");
         if (p && bodyFontAt1440 !== undefined) {
@@ -181,14 +219,21 @@ export async function bodyFontAt1440(page: Page): Promise<number | undefined> {
  * Opens `url` at each of the eight AC-21 sizes and runs `checkLayout`, returning every problem
  * prefixed with the size it appeared at (an empty list means the page passes AC-21).
  * Each page's own spec calls this, so a page is not done until it holds at all eight sizes.
+ * It runs with reduced motion, so the page is measured finished, not mid-animation.
  */
 export async function problemsAtAllSizes(page: Page, url: string): Promise<string[]> {
   const all: string[] = [];
-  for (const size of AC21_SIZES) {
-    await page.setViewportSize(size);
-    await page.goto(url);
-    const base = await bodyFontAt1440(page);
-    for (const problem of await checkLayout(page, { bodyFontAt1440: base })) all.push(`${size.width}x${size.height}: ${problem}`);
+  // Reduced motion, so the opening sequence and scroll reveals are finished and the page is measured as it rests (ALEF-019 AC-14).
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  try {
+    for (const size of AC21_SIZES) {
+      await page.setViewportSize(size);
+      await page.goto(url);
+      const base = await bodyFontAt1440(page);
+      for (const problem of await checkLayout(page, { bodyFontAt1440: base })) all.push(`${size.width}x${size.height}: ${problem}`);
+    }
+  } finally {
+    await page.emulateMedia({ reducedMotion: null });
   }
   return all;
 }
